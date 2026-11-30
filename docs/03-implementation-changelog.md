@@ -12,3 +12,12 @@
 ## Implementation History
 
 <!-- AI AGENT: Append new progress entries below this line -->
+
+### Phase 1: NestJS Project Setup & Core Configuration
+- **Completed:**
+  - Scaffolded NestJS (CommonJS + Jest) in `english-backend`.
+  - Installed `@nestjs/config`, `@nestjs/swagger`, `swagger-ui-express`, `class-validator`, `class-transformer`.
+  - Configured `ConfigModule.forRoot({ isGlobal: true })` in `src/app.module.ts` with `.env` and `.env.example`.
+  - Configured global prefix `/api/v1`, CORS, `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`), and Swagger UI at `/docs` in `src/main.ts`.
+  - Created `HttpExceptionFilter` (`src/common/filters/http-exception.filter.ts`) enforcing the `{ success: false, message, errors }` error envelope.
+- **Next Step:** Initialize Prisma ORM, configure PostgreSQL connection, and generate the 19-table schema + initial migration.
