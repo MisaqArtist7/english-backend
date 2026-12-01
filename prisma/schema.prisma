@@ -1,21 +1,14 @@
 // use prisma-8
 
 model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
-}
+  id                        Int       @id @default(autoincrement())
+  fullName                  String    @map("full_name")
+  phone                     String    @unique
+  avatarUrl                 String?   @map("avatar_url")
+  freeDiscussionCredits     Int       @default(0) @map("free_discussion_credits")
+  isBanned                  Boolean   @default(false) @map("is_banned")
+  createdAt                 DateTime  @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt                 temporal.UpdatedAt @map("updated_at")
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  @@map("users")
 }
