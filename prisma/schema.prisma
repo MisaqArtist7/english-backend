@@ -1,28 +1,55 @@
 // use prisma-8
 
 model User {
-  id                        Int       @id @default(autoincrement())
-  fullName                  String    @map("full_name")
-  phone                     String    @unique
-  avatarUrl                 String?   @map("avatar_url")
-  freeDiscussionCredits     Int       @default(0) @map("free_discussion_credits")
-  isBanned                  Boolean   @default(false) @map("is_banned")
-  createdAt                 DateTime  @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt                 temporal.UpdatedAt @map("updated_at")
+  id                    Int                @id @default(autoincrement())
+  fullName              String             @map("full_name")
+  phone                 String             @unique
+  avatarUrl             String?            @map("avatar_url")
+  freeDiscussionCredits Int                @default(0) @map("free_discussion_credits")
+  isBanned              Boolean            @default(false) @map("is_banned")
+  createdAt             DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt             temporal.UpdatedAt @map("updated_at")
+
+  userRoles             UserRole[]
 
   @@map("users")
 }
 
 model Otp {
-  id          Int       @id @default(autoincrement())
-  phone       String
-  otpCode     String    @map("otp_code")
-  isUsed      Boolean   @default(false) @map("is_used")
-  expiresAt   DateTime  @map("expires_at")
-  createdAt   DateTime  @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt   temporal.UpdatedAt @map("updated_at")
+  id        Int                @id @default(autoincrement())
+  phone     String
+  otpCode   String             @map("otp_code")
+  isUsed    Boolean            @default(false) @map("is_used")
+  expiresAt DateTime           @map("expires_at")
+  createdAt DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt temporal.UpdatedAt @map("updated_at")
 
   @@index([phone, isUsed])
   @@map("otp")
 }
 
+model Role {
+  id          Int                @id @default(autoincrement())
+  name        String             @unique
+  label       String
+  description String?
+  createdAt   DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt   temporal.UpdatedAt @map("updated_at")
+
+  userRoles   UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  roleId    Int      @map("role_id")
+  createdAt DateTime @default(now()) @onCreate(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@map("user_roles")
+}
