@@ -22,6 +22,6 @@ model Otp {
   createdAt   DateTime  @default(now()) @onCreate(now()) @map("created_at")
   updatedAt   temporal.UpdatedAt @map("updated_at")
 
-  @@index([phone])
+  @@index([phone, isUsed])
   @@map("otp")
 }
