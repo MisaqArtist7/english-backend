@@ -9,7 +9,7 @@ Act as a Senior Full-Stack Software Architect. We are building a production-read
 ## 1. Core Business Logic & Domain Rules
 
 1. **Authentication & RBAC (Multi-Role System):**
-   - Users authenticate via phone number and OTP (`otp_codes`).
+   - Users authenticate via phone number and OTP (`otp`).
    - Users can hold multiple roles simultaneously (`student`, `instructor`, `admin`) via the `user_roles` pivot table.
    - Users with the `instructor` role have an extended `instructor_profiles` record containing their bio, languages (`json`), certificates (`json`), intro video, and admin verification status (`is_verified`).
 
@@ -70,16 +70,17 @@ Table user_roles {
   }
 }
 
-Table otp_codes {
+Table otp {
   id int [pk, increment]
   phone varchar [not null]
-  code varchar [not null]
+  otp_code varchar [not null]
   is_used boolean [default: false, not null]
   expires_at timestamp [not null]
   created_at timestamp
+  updated_at timestamp
 
   indexes {
-    phone
+    (phone, is_used)
   }
 }
 
