@@ -25,3 +25,4 @@ model Otp {
   @@index([phone, isUsed])
   @@map("otp")
 }
+
