@@ -9,8 +9,9 @@ model User {
   isBanned              Boolean            @default(false) @map("is_banned")
   createdAt             DateTime           @default(now()) @onCreate(now()) @map("created_at")
   updatedAt             temporal.UpdatedAt @map("updated_at")
-
+  
   userRoles             UserRole[]
+  instructorProfile     InstructorProfile?
 
   @@map("users")
 }
@@ -52,4 +53,19 @@ model UserRole { // pivot table
 
   @@unique([userId, roleId])
   @@map("user_roles")
+}
+
+model InstructorProfile {
+  id              Int     @id @default(autoincrement())
+  userId          Int
+  headLine        String  @map("head_line")
+  experienceYears Int     @map("experience_years")
+  certificates    String
+  bio             String
+  isVerified      Boolean @map("is_verified")
+  introVideoUrl   String?
+
+  user            User @relation(fields: [id], references: [id])
+
+  @@map("instructor_profile")
 }
