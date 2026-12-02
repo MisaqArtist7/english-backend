@@ -92,5 +92,11 @@ model Course {
 }
 
 model Enrollment {
-  
+  id      Int   @id @default(autoincrement())
+  userId  Int   @map("user_id")
+  enrollmentId Int  @map("enrollment_id")
+
+  user  User   @relation(fields: [userId], references: [id])
+  enrollment  Enrollment  @relation(fields: [enrollmentId], references: [id])
+
 }
