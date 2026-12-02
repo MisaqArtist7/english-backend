@@ -117,3 +117,16 @@
   - Cheat-proof placement tests (correct answers never exposed on `GET`) with automated CEFR level determination.
   - Dynamic SEO sitemap endpoint for frontend `sitemap.xml` generation.
 - **Next Step:** Connect `english-frontend` using `docs/02-api-contract.md` or `http://localhost:4000/docs`, and wire a real SMS provider in `src/auth/sms.service.ts` + payment gateway before production launch.
+
+### Phase 7: AI Language Tutor Module (`AiModule` with Vercel AI SDK)
+- **Completed:**
+  - Installed `@nestjs/throttler` alongside existing `ai` and `@ai-sdk/openai` packages via `pnpm`, and documented `AI_API_KEY`, `AI_BASE_URL`, and `AI_MODEL` in `.env.example`.
+  - Created `AiModule` in `src/ai/` (`ai.module.ts`, `ai.controller.ts`, `ai.service.ts`, `dto/ai-chat.dto.ts`, `prompts/tutor-system-prompt.ts`, `guards/ai-user-throttler.guard.ts`) and registered it in `src/app.module.ts`.
+  - Implemented `POST /api/v1/ai/chat` protected by `JwtAuthGuard` and per-user `AiUserThrottlerGuard` (20 requests/hour per authenticated user), validating up to 20 recent messages, `language` (`english` | `german`), `level` (`A1`–`C2`), and optional `scenario` (`general_chat` | `ielts_speaking` | `german_embassy` | `writing_review`).
+  - Integrated Vercel AI SDK (`createOpenAI({ apiKey, baseURL }).chat(model)` + `convertToModelMessages` + `streamText` + `pipeUIMessageStreamToResponse(res)`) for full compatibility with `@ai-sdk/react` (`useChat`) and OpenAI-compatible providers (Groq, OpenRouter, AvalAI, Liara AI).
+  - Added Swagger documentation and appended the full streaming API contract to `docs/02-api-contract.md`.
+- **Key Business Rules Implemented:**
+  - System prompt dynamically adapts target language, CEFR complexity (`A1`–`C2`), and coaching scenario, delivering short target-language responses plus polite Persian (`فارسی`) grammar corrections.
+  - Supports both Vercel AI SDK `UIMessage` (`parts`) and classic `content` payloads while remaining strictly compatible with global `ValidationPipe({ forbidNonWhitelisted: true })`.
+  - Per-user rate limiting prevents abuse of external LLM quota without affecting other endpoints.
+- **Next Step:** Configure `AI_API_KEY`, `AI_BASE_URL`, and `AI_MODEL` in `.env.local` / `.env.prod` and connect the frontend AI Tutor chat UI using `@ai-sdk/react` (`useChat`).

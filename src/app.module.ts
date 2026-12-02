@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AiModule } from './ai/ai.module';
 import { AuthModule } from './auth/auth.module';
 import { CommentsModule } from './comments/comments.module';
 import { CoursesModule } from './courses/courses.module';
@@ -32,6 +33,7 @@ import { SeoModule } from './seo/seo.module';
     CommentsModule,
     PlacementModule,
     SeoModule,
+    AiModule,
   ],
   controllers: [],
   providers: [],

@@ -457,3 +457,84 @@ All public indexable entities support optional SEO fields in create/update paylo
     }
   }
   ```
+
+---
+
+## AI Language Tutor (`/api/v1/ai`)
+
+### 1. Stream AI Tutor Chat (`@ai-sdk/react` `useChat` Compatible)
+- **Method & Path:** `POST /api/v1/ai/chat`
+- **Authentication:** `Authorization: Bearer <token>` (Any authenticated role)
+- **Rate Limit:** 20 requests per hour per authenticated user (`429 Too Many Requests`)
+- **Request Body:**
+  ```json
+  {
+    "messages": [
+      {
+        "id": "msg_1",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "Hi! Yesterday I go to the park and meet my friend."
+          }
+        ]
+      }
+    ],
+    "language": "english",
+    "level": "B1",
+    "scenario": "general_chat"
+  }
+  ```
+  - `messages` (**required**): Array of 1 to 20 recent chat messages. Supports both Vercel AI SDK `UIMessage` (`{ id?, role, parts: [{ type: "text", text }], metadata? }`) and classic `{ role, content }` formats.
+  - `language` (**required**): `"english"` | `"german"`
+  - `level` (**required**): `"A1"` | `"A2"` | `"B1"` | `"B2"` | `"C1"` | `"C2"`
+  - `scenario` (optional, default `"general_chat"`): `"general_chat"` | `"ielts_speaking"` | `"german_embassy"` | `"writing_review"`
+  - Optional transport fields automatically sent by `@ai-sdk/react` (`id`, `trigger`, `messageId`) are accepted.
+- **Success Response (`200 OK` — Streaming):**
+  - **Content-Type:** `text/event-stream; charset=utf-8` (Vercel AI SDK UI Message Stream via `pipeUIMessageStreamToResponse`, bypassing the standard `{ success, data }` JSON wrapper).
+  - **Behavior:** Replies concisely in the target language (`english` or `german`) matched to the learner's CEFR level and selected scenario, followed by polite grammar/vocabulary corrections in Persian (`**💡 اصلاح و نکته:**`).
+- **Frontend Integration Example (`@ai-sdk/react`):**
+  ```ts
+  import { useChat } from '@ai-sdk/react';
+  import { DefaultChatTransport } from 'ai';
+
+  const { messages, sendMessage, status } = useChat({
+    transport: new DefaultChatTransport({
+      api: `${process.env.NEXT_PUBLIC_API_URL}/api/v1/ai/chat`,
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: { language: 'english', level: 'B1', scenario: 'general_chat' },
+    }),
+  });
+  ```
+- **Error Example (`400 Bad Request`):**
+  ```json
+  {
+    "success": false,
+    "message": "Validation failed",
+    "errors": {
+      "messages": ["A maximum of 20 recent messages is allowed per request"]
+    }
+  }
+  ```
+- **Error Example (`401 Unauthorized`):**
+  ```json
+  {
+    "success": false,
+    "message": "Missing authorization token"
+  }
+  ```
+- **Error Example (`429 Too Many Requests`):**
+  ```json
+  {
+    "success": false,
+    "message": "ThrottlerException: Too Many Requests"
+  }
+  ```
+- **Error Example (`503 Service Unavailable`):**
+  ```json
+  {
+    "success": false,
+    "message": "AI tutor service is not configured (missing AI_API_KEY)"
+  }
+  ```
