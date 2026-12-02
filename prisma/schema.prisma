@@ -12,6 +12,7 @@ model User {
   
   userRoles             UserRole[]
   instructorProfile     InstructorProfile?
+  enrollments           Enrollment[]
 
   @@map("users")
 }
@@ -71,32 +72,42 @@ model InstructorProfile {
   updatedAt       temporal.UpdatedAt @map("updated_at")
 
   user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courses         Course[]
 
   @@map("instructor_profiles")
 }
 
 model Course {
-  id            Int   @id @default(autoincrement())
-  courseId      Int
+  id            Int                @id @default(autoincrement())
+  instructorId  Int                @map("instructor_id")
   title         String
-  slug          String  @unique
+  slug          String             @unique
   description   String
+  thumbnailUrl  String             @map("thumbnail_url")
+  language      String
+  level         String
   price         Int
-  discountPrice Int?  @map("discount_price")
+  discountPrice Int?               @map("discount_price")
+  status        String             @default("draft")
+  createdAt     DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt     temporal.UpdatedAt @map("updated_at")
 
-  createdAt     DateTime    @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt     temporal.UpdatedAt  @map("updated_at")
-  instructorProfile InstructorProfile @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  instructor    InstructorProfile  @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  enrollments   Enrollment[]
 
   @@map("courses")
 }
 
 model Enrollment {
-  id      Int   @id @default(autoincrement())
-  userId  Int   @map("user_id")
-  enrollmentId Int  @map("enrollment_id")
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  courseId   Int      @map("course_id")
+  enrolledAt DateTime @default(now()) @onCreate(now()) @map("enrolled_at")
+  status     String   @default("active")
 
-  user  User   @relation(fields: [userId], references: [id])
-  enrollment  Enrollment  @relation(fields: [enrollmentId], references: [id])
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
+  @@unique([courseId, userId])
+  @@map("enrollments")
 }

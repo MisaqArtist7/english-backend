@@ -138,6 +138,7 @@ Table courses {
   language varchar [not null]
   level varchar [not null]
   price int [not null]
+  discount_price int [null]
   status varchar [default: 'draft', not null]
   created_at timestamp
   updated_at timestamp
