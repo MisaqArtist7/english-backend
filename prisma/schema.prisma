@@ -176,3 +176,5 @@ model DiscussionBooking {
   @@map("discussion_bookings")
 }
 
+
+
