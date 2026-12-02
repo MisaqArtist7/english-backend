@@ -93,9 +93,30 @@ model Course {
   updatedAt     temporal.UpdatedAt @map("updated_at")
 
   instructor    InstructorProfile  @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  lessons       CourseLesson[]
   enrollments   Enrollment[]
 
   @@map("courses")
+}
+
+model CourseLesson {
+  id              Int                @id @default(autoincrement())
+  courseId        Int                @map("course_id")
+  title           String
+  slug            String
+  description     String?
+  videoUrl        String             @map("video_url")
+  isFreePreview   Boolean            @default(false) @map("is_free_preview")
+  attachmentUrl   String?            @map("attachment_url")
+  sortOrder       Int                @map("sort_order")
+  durationMinutes Int                @map("duration_minutes")
+  createdAt       DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt       temporal.UpdatedAt @map("updated_at")
+
+  course          Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, slug])
+  @@map("course_lessons")
 }
 
 model Enrollment {
