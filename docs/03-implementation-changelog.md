@@ -85,3 +85,9 @@
   - Paid lesson `videoUrl` and `attachmentUrl` are masked unless `isFreePreview` is true or the user is actively enrolled / course owner / admin.
   - Only verified instructors can create courses; only the owning instructor or admin can edit courses and manage lessons.
 - **Next Step:** Design and implement Live Classes (`LiveClass`, `LiveClassEnrollment`) or Free Discussion Sessions (`DiscussionSession`, `DiscussionBooking`).
+
+### SEO Update: `metaTitle` & `metaDescription`
+- **Completed:**
+  - Added optional `metaTitle` (`meta_title`, max 70 chars) and `metaDescription` (`meta_description`, max 170 chars) to `InstructorProfile` and `Course` in `prisma/schema.prisma`, `docs/01-architecture-and-db.md`, DTOs, and services.
+  - Applied schema update to PostgreSQL via `prisma contract emit` + `prisma db update` and verified `pnpm run build`.
+- **Next Step:** Implement Live Classes (`LiveClass` with `slug`, `metaTitle`, `metaDescription`, and `LiveClassEnrollment`) or Free Discussion Sessions.

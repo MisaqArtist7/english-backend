@@ -271,3 +271,10 @@
 - **Update Lesson:** `PATCH /api/v1/courses/lessons/:lessonId`
 - **Delete Lesson:** `DELETE /api/v1/courses/lessons/:lessonId`
 - **Authentication:** `Authorization: Bearer <token>` (Role: `instructor` or `admin`)
+
+---
+
+## SEO Fields Convention (Instructors, Courses, Live Classes, Podcasts)
+All public indexable entities support optional SEO fields in create/update payloads and return them in responses:
+- `metaTitle` (`string | null`, max 70 chars) — custom `<title>` tag; frontend should fall back to `title` / `headline` if `null`.
+- `metaDescription` (`string | null`, max 170 chars) — custom `<meta name="description">`; frontend should fall back to `description` / `bio` excerpt if `null`.

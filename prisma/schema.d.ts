@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c9fdf07eba50f9dc7edd3e92f3d8230173025392be0623aaa34d68071f933aef'>;
+  StorageHashBase<'4b1a71b191c3fa9042ead376cbc1aaab56e98e553f035bd3c48904c79cc1252b'>;
 export type ExecutionHash =
   ExecutionHashBase<'9f216bb63e25bf2fd5aca4a99c5947e7bd5abd20d86d07cdf4cfc792f46cd0d6'>;
 export type ProfileHash =
@@ -312,6 +312,8 @@ export namespace Models {
     instructorId: FieldOutputTypes['public']['Course']['instructorId'];
     language: FieldOutputTypes['public']['Course']['language'];
     level: FieldOutputTypes['public']['Course']['level'];
+    metaDescription: FieldOutputTypes['public']['Course']['metaDescription'];
+    metaTitle: FieldOutputTypes['public']['Course']['metaTitle'];
     price: FieldOutputTypes['public']['Course']['price'];
     slug: FieldOutputTypes['public']['Course']['slug'];
     status: FieldOutputTypes['public']['Course']['status'];
@@ -360,6 +362,8 @@ export namespace Models {
     introVideoUrl: FieldOutputTypes['public']['InstructorProfile']['introVideoUrl'];
     isVerified: FieldOutputTypes['public']['InstructorProfile']['isVerified'];
     languages: FieldOutputTypes['public']['InstructorProfile']['languages'];
+    metaDescription: FieldOutputTypes['public']['InstructorProfile']['metaDescription'];
+    metaTitle: FieldOutputTypes['public']['InstructorProfile']['metaTitle'];
     slug: FieldOutputTypes['public']['InstructorProfile']['slug'];
     updatedAt: FieldOutputTypes['public']['InstructorProfile']['updatedAt'];
     userId: FieldOutputTypes['public']['InstructorProfile']['userId'];
@@ -604,6 +608,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly meta_description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly meta_title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly price: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -832,6 +848,18 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/json';
                   readonly codecId: 'pg/json@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly meta_description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly meta_title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly slug: {
@@ -1209,6 +1237,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly metaDescription: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly metaTitle: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly price: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1285,6 +1321,8 @@ type ContractBase = Omit<
                 readonly instructorId: { readonly column: 'instructor_id' };
                 readonly language: { readonly column: 'language' };
                 readonly level: { readonly column: 'level' };
+                readonly metaDescription: { readonly column: 'meta_description' };
+                readonly metaTitle: { readonly column: 'meta_title' };
                 readonly price: { readonly column: 'price' };
                 readonly slug: { readonly column: 'slug' };
                 readonly status: { readonly column: 'status' };
@@ -1498,6 +1536,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
               };
+              readonly metaDescription: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly metaTitle: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly slug: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1551,6 +1597,8 @@ type ContractBase = Omit<
                 readonly introVideoUrl: { readonly column: 'intro_video_url' };
                 readonly isVerified: { readonly column: 'is_verified' };
                 readonly languages: { readonly column: 'languages' };
+                readonly metaDescription: { readonly column: 'meta_description' };
+                readonly metaTitle: { readonly column: 'meta_title' };
                 readonly slug: { readonly column: 'slug' };
                 readonly updatedAt: { readonly column: 'updated_at' };
                 readonly userId: { readonly column: 'user_id' };

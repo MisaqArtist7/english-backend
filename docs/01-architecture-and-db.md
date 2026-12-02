@@ -95,6 +95,8 @@ Table instructor_profiles {
   certificates json [null]
   experience_years int [default: 0]
   intro_video_url varchar [null]
+  meta_title varchar [null]
+  meta_description varchar [null]
   is_verified boolean [default: false, not null]
   created_at timestamp
   updated_at timestamp
@@ -139,6 +141,8 @@ Table courses {
   level varchar [not null]
   price int [not null]
   discount_price int [null]
+  meta_title varchar [null]
+  meta_description varchar [null]
   status varchar [default: 'draft', not null]
   created_at timestamp
   updated_at timestamp

@@ -198,6 +198,8 @@ export class CoursesService {
       level: dto.level,
       price: dto.price,
       discountPrice: dto.discountPrice ?? null,
+      metaTitle: dto.metaTitle?.trim() ?? null,
+      metaDescription: dto.metaDescription?.trim() ?? null,
       status: dto.status ?? 'draft',
     });
 
@@ -237,6 +239,12 @@ export class CoursesService {
       ...(dto.price !== undefined ? { price: dto.price } : {}),
       ...(dto.discountPrice !== undefined
         ? { discountPrice: dto.discountPrice }
+        : {}),
+      ...(dto.metaTitle !== undefined
+        ? { metaTitle: dto.metaTitle?.trim() ?? null }
+        : {}),
+      ...(dto.metaDescription !== undefined
+        ? { metaDescription: dto.metaDescription?.trim() ?? null }
         : {}),
       ...(dto.status !== undefined ? { status: dto.status } : {}),
     });

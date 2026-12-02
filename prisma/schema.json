@@ -95,6 +95,20 @@
                   "kind": "scalar"
                 }
               },
+              "metaDescription": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "metaTitle": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "price": {
                 "nullable": false,
                 "type": {
@@ -211,6 +225,12 @@
                 },
                 "level": {
                   "column": "level"
+                },
+                "metaDescription": {
+                  "column": "meta_description"
+                },
+                "metaTitle": {
+                  "column": "meta_title"
                 },
                 "price": {
                   "column": "price"
@@ -564,6 +584,20 @@
                   "kind": "scalar"
                 }
               },
+              "metaDescription": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "metaTitle": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "slug": {
                 "nullable": false,
                 "type": {
@@ -653,6 +687,12 @@
                 },
                 "languages": {
                   "column": "languages"
+                },
+                "metaDescription": {
+                  "column": "meta_description"
+                },
+                "metaTitle": {
+                  "column": "meta_title"
                 },
                 "slug": {
                   "column": "slug"
@@ -1266,6 +1306,16 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "meta_description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "meta_title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "price": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1539,6 +1589,16 @@
                   "codecId": "pg/json@1",
                   "dataType": "pg/json",
                   "nullable": false
+                },
+                "meta_description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "meta_title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "slug": {
                   "codecId": "pg/text@1",
@@ -1936,7 +1996,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c9fdf07eba50f9dc7edd3e92f3d8230173025392be0623aaa34d68071f933aef"
+    "storageHash": "4b1a71b191c3fa9042ead376cbc1aaab56e98e553f035bd3c48904c79cc1252b"
   },
   "execution": {
     "executionHash": "9f216bb63e25bf2fd5aca4a99c5947e7bd5abd20d86d07cdf4cfc792f46cd0d6",

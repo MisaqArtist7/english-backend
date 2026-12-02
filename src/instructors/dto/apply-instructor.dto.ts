@@ -91,4 +91,22 @@ export class ApplyInstructorDto {
   @IsOptional()
   @IsUrl()
   introVideoUrl?: string;
+
+  @ApiPropertyOptional({
+    example: 'Sara Mohammadi | IELTS & German Teacher',
+    description: 'Optional SEO <title> (recommended max 60-70 chars)',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(70)
+  metaTitle?: string;
+
+  @ApiPropertyOptional({
+    example: 'Book IELTS & German classes with Sara Mohammadi, CELTA certified instructor.',
+    description: 'Optional SEO meta description (recommended max 160 chars)',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(170)
+  metaDescription?: string;
 }

@@ -64,6 +64,8 @@ export class InstructorsService {
       certificates: dto.certificates ?? null,
       experienceYears: dto.experienceYears ?? 0,
       introVideoUrl: dto.introVideoUrl ?? null,
+      metaTitle: dto.metaTitle?.trim() ?? null,
+      metaDescription: dto.metaDescription?.trim() ?? null,
     });
 
     return this.formatProfile(created);
@@ -153,6 +155,12 @@ export class InstructorsService {
         : {}),
       ...(dto.introVideoUrl !== undefined
         ? { introVideoUrl: dto.introVideoUrl }
+        : {}),
+      ...(dto.metaTitle !== undefined
+        ? { metaTitle: dto.metaTitle?.trim() ?? null }
+        : {}),
+      ...(dto.metaDescription !== undefined
+        ? { metaDescription: dto.metaDescription?.trim() ?? null }
         : {}),
     });
 

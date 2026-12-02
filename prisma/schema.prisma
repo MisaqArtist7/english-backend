@@ -67,6 +67,8 @@ model InstructorProfile {
   certificates    Json?
   experienceYears Int                @default(0) @map("experience_years")
   introVideoUrl   String?            @map("intro_video_url")
+  metaTitle       String?            @map("meta_title")
+  metaDescription String?            @map("meta_description")
   isVerified      Boolean            @default(false) @map("is_verified")
   createdAt       DateTime           @default(now()) @onCreate(now()) @map("created_at")
   updatedAt       temporal.UpdatedAt @map("updated_at")
@@ -88,6 +90,8 @@ model Course {
   level         String
   price         Int
   discountPrice Int?               @map("discount_price")
+  metaTitle     String?            @map("meta_title")
+  metaDescription String?          @map("meta_description")
   status        String             @default("draft")
   createdAt     DateTime           @default(now()) @onCreate(now()) @map("created_at")
   updatedAt     temporal.UpdatedAt @map("updated_at")

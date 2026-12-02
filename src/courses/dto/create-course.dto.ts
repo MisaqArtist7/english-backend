@@ -63,6 +63,24 @@ export class CreateCourseDto {
   discountPrice?: number | null;
 
   @ApiPropertyOptional({
+    example: 'IELTS Speaking Band 8 Course | Learn English Online',
+    description: 'Optional SEO <title> (recommended max 60-70 chars)',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(70)
+  metaTitle?: string;
+
+  @ApiPropertyOptional({
+    example: 'Master IELTS Speaking Parts 1-3 with real mock answers and feedback.',
+    description: 'Optional SEO meta description (recommended max 160 chars)',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(170)
+  metaDescription?: string;
+
+  @ApiPropertyOptional({
     example: 'draft',
     enum: COURSE_STATUSES,
     default: 'draft',
