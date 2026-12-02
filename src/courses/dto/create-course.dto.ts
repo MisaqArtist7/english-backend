@@ -63,6 +63,16 @@ export class CreateCourseDto {
   discountPrice?: number | null;
 
   @ApiPropertyOptional({
+    example: 2,
+    default: 0,
+    description: 'Number of free discussion credits gifted upon purchasing this course',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  freeDiscussionBonus?: number;
+
+  @ApiPropertyOptional({
     example: 'IELTS Speaking Band 8 Course | Learn English Online',
     description: 'Optional SEO <title> (recommended max 60-70 chars)',
   })

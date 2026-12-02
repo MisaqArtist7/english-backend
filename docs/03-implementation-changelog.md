@@ -91,3 +91,16 @@
   - Added optional `metaTitle` (`meta_title`, max 70 chars) and `metaDescription` (`meta_description`, max 170 chars) to `InstructorProfile` and `Course` in `prisma/schema.prisma`, `docs/01-architecture-and-db.md`, DTOs, and services.
   - Applied schema update to PostgreSQL via `prisma contract emit` + `prisma db update` and verified `pnpm run build`.
 - **Next Step:** Implement Live Classes (`LiveClass` with `slug`, `metaTitle`, `metaDescription`, and `LiveClassEnrollment`) or Free Discussion Sessions.
+
+### Phase 5 (Step 1): Free Discussions (`FreeDiscussion`, `DiscussionBooking`) & Course Discussion Bonus
+- **Completed:**
+  - Added `freeDiscussionBonus` (`free_discussion_bonus`, default `0`) to `Course` in `prisma/schema.prisma`, `docs/01-architecture-and-db.md`, `CreateCourseDto`, and `CoursesService` so courses can gift discussion credits upon purchase.
+  - Added `FreeDiscussion` (`free_discussions`, including `questions Json?`) and `DiscussionBooking` (`discussion_bookings`) to `prisma/schema.prisma`, synced `docs/01-architecture-and-db.md`, and applied to PostgreSQL via `prisma contract emit` + `prisma db update`.
+  - Created `DiscussionsModule`, `DiscussionsService`, `DiscussionsController`, and DTOs (`CreateDiscussionDto`, `UpdateDiscussionDto`).
+  - Verified live via smoke test confirming `meetingUrl` masking for guests, 1-credit deduction + `meetingUrl` unlock on booking, and 1-credit refund on pre-start cancellation.
+  - Documented all 7 endpoints in `docs/02-api-contract.md`.
+- **Key Business Rules Implemented:**
+  - `meetingUrl` is hidden (`null`) unless the requester holds an active booking, owns the session, or is an `admin`.
+  - Capacity check (`bookedCount < maxCapacity`), duplicate-booking prevention (`@@unique([userId, discussionId])`), and re-booking after cancellation are all handled cleanly.
+  - Cancelling before `startAt` refunds 1 credit when `accessType === "free_credit"`.
+- **Next Step:** Implement Live Classes (`LiveClass` with SEO + `LiveClassEnrollment`) and then Commerce (`Coupon` & `Order` with fulfillment hook granting enrollments + `freeDiscussionBonus` credits).

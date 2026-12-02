@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0d4ee8f03777f7eb64bcdb167d08cbf8fb2ba0122e5c7f56c357ea88bb179dce'>;
+  StorageHashBase<'0ff7a5cf623ca60a671b208a149ac8afcf17b7d6d86b938542c3acbb37a8db6f'>;
 export type ExecutionHash =
   ExecutionHashBase<'272f5d982a7e5228e210b833bc0abed59b260e0bea05d4ae51e92f91dfbbae7a'>;
 export type ProfileHash =
@@ -308,6 +308,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['Course']['createdAt'];
     description: FieldOutputTypes['public']['Course']['description'];
     discountPrice: FieldOutputTypes['public']['Course']['discountPrice'];
+    freeDiscussionBonus: FieldOutputTypes['public']['Course']['freeDiscussionBonus'];
     id: FieldOutputTypes['public']['Course']['id'];
     instructorId: FieldOutputTypes['public']['Course']['instructorId'];
     language: FieldOutputTypes['public']['Course']['language'];
@@ -612,6 +613,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly free_discussion_bonus: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly id: {
@@ -1477,6 +1488,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly freeDiscussionBonus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1573,6 +1588,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly description: { readonly column: 'description' };
                 readonly discountPrice: { readonly column: 'discount_price' };
+                readonly freeDiscussionBonus: { readonly column: 'free_discussion_bonus' };
                 readonly id: { readonly column: 'id' };
                 readonly instructorId: { readonly column: 'instructor_id' };
                 readonly language: { readonly column: 'language' };

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { CoursesModule } from './courses/courses.module';
+import { DiscussionsModule } from './discussions/discussions.module';
 import { InstructorsModule } from './instructors/instructors.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -18,6 +19,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     InstructorsModule,
     CoursesModule,
+    DiscussionsModule,
   ],
   controllers: [],
   providers: [],

@@ -142,6 +142,7 @@ Table courses {
   level varchar [not null]
   price int [not null]
   discount_price int [null]
+  free_discussion_bonus int [default: 0, not null]
   meta_title varchar [null]
   meta_description varchar [null]
   status varchar [default: 'draft', not null]

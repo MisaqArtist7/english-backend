@@ -278,3 +278,81 @@
 All public indexable entities support optional SEO fields in create/update payloads and return them in responses:
 - `metaTitle` (`string | null`, max 70 chars) — custom `<title>` tag; frontend should fall back to `title` / `headline` if `null`.
 - `metaDescription` (`string | null`, max 170 chars) — custom `<meta name="description">`; frontend should fall back to `description` / `bio` excerpt if `null`.
+
+---
+
+## Free Discussions (`/api/v1/discussions`)
+
+> `meetingUrl` is masked as `null` on public endpoints unless the user has an active booking (`status: "reserved"`), owns the session, or is an `admin`.
+> Courses also support an optional `freeDiscussionBonus` (`int`, default `0`) defining how many `freeDiscussionCredits` are gifted to the student upon purchasing that course.
+
+### 1. List Upcoming Discussion Sessions
+- **Method & Path:** `GET /api/v1/discussions`
+- **Authentication:** Optional (`Authorization: Bearer <token>`)
+- **Query Parameters:** `language` (`english` | `german`), `level` (`A1`–`C2`)
+- **Success Response (`200 OK`):** Returns scheduled sessions ordered by `startAt` asc with `bookedCount`, `remainingCapacity`, `isBooked`, `questions`, and conditional `meetingUrl`.
+
+### 2. Get My Discussion Bookings
+- **Method & Path:** `GET /api/v1/discussions/my-bookings`
+- **Authentication:** `Authorization: Bearer <token>`
+- **Success Response (`200 OK`):** Returns the authenticated user's bookings along with full session details and `meetingUrl`.
+
+### 3. Get Single Discussion Session
+- **Method & Path:** `GET /api/v1/discussions/:id`
+- **Authentication:** Optional (`Authorization: Bearer <token>`)
+
+### 4. Schedule / Update Discussion Session (Verified Instructor or Admin)
+- **Create:** `POST /api/v1/discussions`
+- **Update:** `PATCH /api/v1/discussions/:id`
+- **Authentication:** `Authorization: Bearer <token>` (Role: `instructor` or `admin`)
+- **Request Body (`POST`):**
+  ```json
+  {
+    "topic": "Travel Stories & Cultural Differences",
+    "questions": ["What is the most memorable trip you have ever taken?"],
+    "startAt": "2026-12-10T18:00:00.000Z",
+    "durationMinutes": 60,
+    "maxCapacity": 8,
+    "meetingUrl": "https://meet.google.com/abc-defg-hij",
+    "language": "english",
+    "level": "B1"
+  }
+  ```
+
+### 5. Book a Seat in a Discussion Session
+- **Method & Path:** `POST /api/v1/discussions/:id/book`
+- **Authentication:** `Authorization: Bearer <token>`
+- **Business Rule:** Verifies `remainingCapacity > 0` and `user.freeDiscussionCredits > 0`, deducts 1 credit, and returns `meetingUrl` + `remainingCredits`.
+- **Success Response (`201 Created`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "booking": {
+        "id": 1,
+        "discussionId": 1,
+        "userId": 6,
+        "accessType": "free_credit",
+        "status": "reserved"
+      },
+      "meetingUrl": "https://meet.google.com/secret-room",
+      "remainingCredits": 0
+    }
+  }
+  ```
+
+### 6. Cancel a Booking
+- **Method & Path:** `DELETE /api/v1/discussions/:id/book`
+- **Authentication:** `Authorization: Bearer <token>`
+- **Business Rule:** Allowed only before `startAt`; sets booking status to `"cancelled"` and refunds 1 credit if `accessType === "free_credit"`.
+- **Success Response (`200 OK`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "cancelled": true,
+      "creditRefunded": true,
+      "remainingCredits": 1
+    }
+  }
+  ```
