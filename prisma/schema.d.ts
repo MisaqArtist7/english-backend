@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'61274052698ec2207733efe087a960eb35c1546f60f0418f1f5c58c42741cc9e'>;
+  StorageHashBase<'08a5569dfe15e588eb8089313ada82bcb3a67e8e641abb2cd1199b336becf5d9'>;
 export type ExecutionHash =
-  ExecutionHashBase<'8c1799831becbcedd66db3cafa6ffa8f42f74f92fc7068ff23245cc993136023'>;
+  ExecutionHashBase<'99326311ef4d3661cf77924ed831c7526cf49f46efd399dc2daa905ca945074b'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -304,6 +304,23 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_InstructorProfile = {
+    bio: FieldOutputTypes['public']['InstructorProfile']['bio'];
+    birthDate: FieldOutputTypes['public']['InstructorProfile']['birthDate'];
+    certificates: FieldOutputTypes['public']['InstructorProfile']['certificates'];
+    createdAt: FieldOutputTypes['public']['InstructorProfile']['createdAt'];
+    experienceYears: FieldOutputTypes['public']['InstructorProfile']['experienceYears'];
+    headline: FieldOutputTypes['public']['InstructorProfile']['headline'];
+    id: FieldOutputTypes['public']['InstructorProfile']['id'];
+    introVideoUrl: FieldOutputTypes['public']['InstructorProfile']['introVideoUrl'];
+    isVerified: FieldOutputTypes['public']['InstructorProfile']['isVerified'];
+    languages: FieldOutputTypes['public']['InstructorProfile']['languages'];
+    slug: FieldOutputTypes['public']['InstructorProfile']['slug'];
+    updatedAt: FieldOutputTypes['public']['InstructorProfile']['updatedAt'];
+    userId: FieldOutputTypes['public']['InstructorProfile']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_Otp = {
     createdAt: FieldOutputTypes['public']['Otp']['createdAt'];
     expiresAt: FieldOutputTypes['public']['Otp']['expiresAt'];
@@ -333,8 +350,9 @@ export namespace Models {
     isBanned: FieldOutputTypes['public']['User']['isBanned'];
     phone: FieldOutputTypes['public']['User']['phone'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
+    instructorProfile: public_InstructorProfile | null;
     userRoles: public_UserRole[];
-    readonly [RelationKeys]?: 'userRoles';
+    readonly [RelationKeys]?: 'instructorProfile' | 'userRoles';
   };
   export type public_UserRole = {
     createdAt: FieldOutputTypes['public']['UserRole']['createdAt'];
@@ -349,6 +367,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    InstructorProfile: Models.public_InstructorProfile;
     Otp: Models.public_Otp;
     Role: Models.public_Role;
     User: Models.public_User;
@@ -374,6 +393,124 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly instructor_profiles: {
+              columns: {
+                readonly bio: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly birth_date: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly certificates: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly experience_years: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly headline: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly intro_video_url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly is_verified: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly languages: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly slug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['user_id'] },
+                { readonly columns: readonly ['slug'] },
+              ];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'instructor_profiles';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly otp: {
               columns: {
                 readonly created_at: {
@@ -652,6 +789,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly instructor_profiles: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'InstructorProfile';
+    };
     readonly otp: { readonly namespace: 'public' & NamespaceId; readonly model: 'Otp' };
     readonly roles: { readonly namespace: 'public' & NamespaceId; readonly model: 'Role' };
     readonly user_roles: { readonly namespace: 'public' & NamespaceId; readonly model: 'UserRole' };
@@ -661,6 +802,104 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly InstructorProfile: {
+            readonly fields: {
+              readonly bio: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly birthDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly certificates: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly experienceYears: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly headline: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly introVideoUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isVerified: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly languages: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'instructor_profiles';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly bio: { readonly column: 'bio' };
+                readonly birthDate: { readonly column: 'birth_date' };
+                readonly certificates: { readonly column: 'certificates' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly experienceYears: { readonly column: 'experience_years' };
+                readonly headline: { readonly column: 'headline' };
+                readonly id: { readonly column: 'id' };
+                readonly introVideoUrl: { readonly column: 'intro_video_url' };
+                readonly isVerified: { readonly column: 'is_verified' };
+                readonly languages: { readonly column: 'languages' };
+                readonly slug: { readonly column: 'slug' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
           readonly Otp: {
             readonly fields: {
               readonly createdAt: {
@@ -824,6 +1063,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly instructorProfile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'InstructorProfile';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly userRoles: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -945,6 +1196,35 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'instructor_profiles';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'instructor_profiles';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onCreate: {
             readonly id: 'timestampNow';

@@ -56,16 +56,21 @@ model UserRole { // pivot table
 }
 
 model InstructorProfile {
-  id              Int     @id @default(autoincrement())
-  userId          Int
-  headLine        String  @map("head_line")
-  experienceYears Int     @map("experience_years")
-  certificates    String
+  id              Int                @id @default(autoincrement())
+  userId          Int                @unique @map("user_id")
+  headline        String
+  slug            String             @unique
   bio             String
-  isVerified      Boolean @map("is_verified")
-  introVideoUrl   String?
+  birthDate       DateTime?          @map("birth_date")
+  languages       Json
+  certificates    Json?
+  experienceYears Int                @default(0) @map("experience_years")
+  introVideoUrl   String?            @map("intro_video_url")
+  isVerified      Boolean            @default(false) @map("is_verified")
+  createdAt       DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt       temporal.UpdatedAt @map("updated_at")
 
-  user            User @relation(fields: [id], references: [id])
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("instructor_profile")
+  @@map("instructor_profiles")
 }

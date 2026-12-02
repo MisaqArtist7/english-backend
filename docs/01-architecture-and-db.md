@@ -90,6 +90,7 @@ Table instructor_profiles {
   headline varchar [not null]
   slug varchar [unique, not null]
   bio text [not null]
+  birth_date timestamp [null]
   languages json [not null]
   certificates json [null]
   experience_years int [default: 0]
