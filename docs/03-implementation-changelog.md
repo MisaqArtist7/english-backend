@@ -60,3 +60,15 @@
   - New users require `fullName` (checked before consuming OTP) and automatically receive the `student` role.
   - Banned users (`isBanned: true`) are blocked with `403 Forbidden`.
 - **Next Step:** Design and implement the next domain batch in `prisma/schema.prisma` (e.g. `InstructorProfile`, `Course`, `CourseLesson`, `Enrollment`, and `LiveClass`).
+
+### Phase 4 (Step 1): `InstructorProfile` & `InstructorsModule`
+- **Completed:**
+  - Added `InstructorProfile` model (`instructor_profiles`) in `prisma/schema.prisma` with 1-to-1 `userId` (`@unique`, cascade delete), `slug` (`@unique`), `birthDate` (`birth_date`), `languages` (`Json`), `certificates` (`Json?`), and synced `docs/01-architecture-and-db.md`.
+  - Applied schema to PostgreSQL via `prisma contract emit` + `prisma db update`.
+  - Created `InstructorsModule`, `InstructorsService`, `InstructorsController`, and DTOs (`ApplyInstructorDto`, `UpdateInstructorProfileDto` via `PartialType`, `VerifyInstructorDto`).
+  - Verified live via smoke test (`POST /instructors/apply` + `GET /instructors/me`) confirming automatic `age` computation from `birthDate`.
+  - Documented all 6 endpoints in `docs/02-api-contract.md`.
+- **Key Business Rules Implemented:**
+  - Computed `age` dynamically from `birthDate` on every profile response (never storing stale age in DB).
+  - Public endpoints only expose `isVerified: true` profiles; admin verification (`PATCH /instructors/:id/verify`) automatically grants the `instructor` role in `user_roles`.
+- **Next Step:** Design and implement Recorded Courses (`Course`, `CourseLesson`, `Enrollment`) and `CoursesModule`.

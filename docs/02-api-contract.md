@@ -120,3 +120,86 @@
     "message": "Missing authorization token"
   }
   ```
+
+---
+
+## Instructors (`/api/v1/instructors`)
+
+> Every instructor profile response automatically includes a computed `age` (`number | null`) derived live from `birthDate`.
+
+### 1. List Verified Instructors
+- **Method & Path:** `GET /api/v1/instructors`
+- **Authentication:** Public
+- **Query Parameters:** `language` (optional: `english` | `german`)
+- **Success Response (`200 OK`):**
+  ```json
+  {
+    "success": true,
+    "data": [
+      {
+        "id": 1,
+        "userId": 3,
+        "headline": "IELTS & German Coach",
+        "slug": "sara-mohammadi",
+        "bio": "Experienced language teacher with 7 years of IELTS and Goethe prep.",
+        "birthDate": "1994-05-12T00:00:00.000Z",
+        "age": 32,
+        "languages": ["english", "german"],
+        "certificates": ["CELTA", "Goethe C1"],
+        "experienceYears": 7,
+        "introVideoUrl": null,
+        "isVerified": true,
+        "user": {
+          "id": 3,
+          "fullName": "Sara Mohammadi",
+          "avatarUrl": null
+        }
+      }
+    ]
+  }
+  ```
+
+### 2. Get Verified Instructor by Slug
+- **Method & Path:** `GET /api/v1/instructors/:slug`
+- **Authentication:** Public
+- **Error Example (`404 Not Found`):**
+  ```json
+  {
+    "success": false,
+    "message": "Instructor not found"
+  }
+  ```
+
+### 3. Apply as an Instructor
+- **Method & Path:** `POST /api/v1/instructors/apply`
+- **Authentication:** `Authorization: Bearer <token>`
+- **Request Body:**
+  ```json
+  {
+    "headline": "IELTS & German Coach",
+    "slug": "sara-mohammadi",
+    "bio": "Experienced language teacher with 7 years of IELTS and Goethe prep.",
+    "birthDate": "1994-05-12",
+    "languages": ["english", "german"],
+    "certificates": ["CELTA", "Goethe C1"],
+    "experienceYears": 7,
+    "introVideoUrl": "https://cdn.example.com/videos/sara-intro.mp4"
+  }
+  ```
+- **Success Response (`201 Created`):** Returns the created profile with `isVerified: false` and computed `age`.
+
+### 4. Get / Update Own Instructor Profile
+- **Methods & Paths:** `GET /api/v1/instructors/me` and `PATCH /api/v1/instructors/me`
+- **Authentication:** `Authorization: Bearer <token>`
+- **Request Body (`PATCH`):** Partial fields from `ApplyInstructorDto`.
+
+### 5. Verify / Revoke Instructor (Admin Only)
+- **Method & Path:** `PATCH /api/v1/instructors/:id/verify`
+- **Authentication:** `Authorization: Bearer <token>` (Role: `admin`)
+- **Request Body:**
+  ```json
+  {
+    "isVerified": true
+  }
+  ```
+- **Business Rule:** Setting `isVerified: true` automatically assigns the `instructor` role in `user_roles` if not already assigned.
