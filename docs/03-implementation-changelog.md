@@ -38,3 +38,10 @@
   - Created global `PrismaModule` (`src/prisma/prisma.module.ts`) and `PrismaService` (`src/prisma/prisma.service.ts`) reading `DATABASE_URL` via NestJS `ConfigService` and loading `prisma/schema.json` at runtime without violating `tsconfig.build.json`'s `rootDir: ./src`.
   - Registered `PrismaModule` in `src/app.module.ts` and verified clean build and boot (`pnpm run build` + `node dist/main.js`).
 - **Next Step:** Seed the default roles (`student`, `instructor`, `admin`) and implement the Auth module (OTP request, OTP verification, JWT issuance & AuthGuard).
+
+### Phase 3 (Step 1): Default Roles Seeding
+- **Completed:**
+  - Created idempotent seed script `prisma/seed.ts` and added `db:seed` script to `package.json`.
+  - Seeded default roles in `roles`: `student` (`دانشجو`), `instructor` (`استاد`), `admin` (`ادمین`), verified idempotency across repeated runs.
+  - Enabled `app.enableShutdownHooks()` in `src/main.ts` so `PrismaService.onModuleDestroy()` runs on process termination.
+- **Next Step:** Design and implement the `AuthModule` (OTP request, OTP verification, JWT access token, `JwtAuthGuard`, and `RolesGuard`).
