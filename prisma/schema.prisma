@@ -74,3 +74,19 @@ model InstructorProfile {
 
   @@map("instructor_profiles")
 }
+
+model Course {
+  id            Int   @id @default(autoincrement())
+  courseId      Int
+  title         String
+  slug          String  @unique
+  description   String
+  price         Int
+  discountPrice Int?  @map("discount_price")
+
+  createdAt     DateTime    @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt     temporal.UpdatedAt  @map("updated_at")
+  instructorProfile InstructorProfile @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@map("courses")
+}
