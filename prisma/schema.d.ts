@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'baf76694c21216a0891acfe8322068e80b11aa9130ff4780e41bd9f11f6eacd5'>;
+  StorageHashBase<'0d4ee8f03777f7eb64bcdb167d08cbf8fb2ba0122e5c7f56c357ea88bb179dce'>;
 export type ExecutionHash =
-  ExecutionHashBase<'50d0754e3f9546ddd4d3d81b21301fc3cda58c93d20c8314485e79d82b52f9fb'>;
+  ExecutionHashBase<'272f5d982a7e5228e210b833bc0abed59b260e0bea05d4ae51e92f91dfbbae7a'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -341,6 +341,17 @@ export namespace Models {
     course: public_Course;
     readonly [RelationKeys]?: 'course';
   };
+  export type public_DiscussionBooking = {
+    accessType: FieldOutputTypes['public']['DiscussionBooking']['accessType'];
+    createdAt: FieldOutputTypes['public']['DiscussionBooking']['createdAt'];
+    discussionId: FieldOutputTypes['public']['DiscussionBooking']['discussionId'];
+    id: FieldOutputTypes['public']['DiscussionBooking']['id'];
+    status: FieldOutputTypes['public']['DiscussionBooking']['status'];
+    userId: FieldOutputTypes['public']['DiscussionBooking']['userId'];
+    discussion: public_FreeDiscussion;
+    user: public_User;
+    readonly [RelationKeys]?: 'discussion' | 'user';
+  };
   export type public_Enrollment = {
     courseId: FieldOutputTypes['public']['Enrollment']['courseId'];
     enrolledAt: FieldOutputTypes['public']['Enrollment']['enrolledAt'];
@@ -365,8 +376,9 @@ export namespace Models {
     status: FieldOutputTypes['public']['FreeDiscussion']['status'];
     topic: FieldOutputTypes['public']['FreeDiscussion']['topic'];
     updatedAt: FieldOutputTypes['public']['FreeDiscussion']['updatedAt'];
+    bookings: public_DiscussionBooking[];
     instructor: public_InstructorProfile;
-    readonly [RelationKeys]?: 'instructor';
+    readonly [RelationKeys]?: 'bookings' | 'instructor';
   };
   export type public_InstructorProfile = {
     bio: FieldOutputTypes['public']['InstructorProfile']['bio'];
@@ -418,10 +430,12 @@ export namespace Models {
     isBanned: FieldOutputTypes['public']['User']['isBanned'];
     phone: FieldOutputTypes['public']['User']['phone'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
+    discussionBookings: public_DiscussionBooking[];
     enrollments: public_Enrollment[];
     instructorProfile: public_InstructorProfile | null;
     userRoles: public_UserRole[];
-    readonly [RelationKeys]?: 'enrollments' | 'instructorProfile' | 'userRoles';
+    readonly [RelationKeys]?:
+      'discussionBookings' | 'enrollments' | 'instructorProfile' | 'userRoles';
   };
   export type public_UserRole = {
     createdAt: FieldOutputTypes['public']['UserRole']['createdAt'];
@@ -438,6 +452,7 @@ export declare const models: {
   public: {
     Course: Models.public_Course;
     CourseLesson: Models.public_CourseLesson;
+    DiscussionBooking: Models.public_DiscussionBooking;
     Enrollment: Models.public_Enrollment;
     FreeDiscussion: Models.public_FreeDiscussion;
     InstructorProfile: Models.public_InstructorProfile;
@@ -701,6 +716,102 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'instructor_profiles';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly discussion_bookings: {
+              columns: {
+                readonly access_type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'free_credit'>;
+                  };
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly discussion_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'reserved'>;
+                  };
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['user_id', 'discussion_id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'discussion_bookings_discussion_id_idx_6e789a2c';
+                  readonly prefix: 'discussion_bookings_discussion_id_idx';
+                  readonly columns: readonly ['discussion_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'discussion_bookings_user_id_idx_6c952402';
+                  readonly prefix: 'discussion_bookings_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'discussion_bookings';
+                    readonly columns: readonly ['discussion_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'free_discussions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'discussion_bookings';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1323,6 +1434,10 @@ type ContractBase = Omit<
       readonly model: 'CourseLesson';
     };
     readonly courses: { readonly namespace: 'public' & NamespaceId; readonly model: 'Course' };
+    readonly discussion_bookings: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DiscussionBooking';
+    };
     readonly enrollments: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Enrollment';
@@ -1565,6 +1680,73 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly DiscussionBooking: {
+            readonly fields: {
+              readonly accessType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly discussionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly discussion: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FreeDiscussion';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['discussionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'discussion_bookings';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly accessType: { readonly column: 'access_type' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly discussionId: { readonly column: 'discussion_id' };
+                readonly id: { readonly column: 'id' };
+                readonly status: { readonly column: 'status' };
+                readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
           readonly Enrollment: {
             readonly fields: {
               readonly courseId: {
@@ -1695,6 +1877,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly bookings: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscussionBooking';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['discussionId'];
+                };
+              };
               readonly instructor: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2021,6 +2214,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly discussionBookings: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscussionBooking';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly enrollments: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2220,6 +2424,18 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'courses';
             readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'discussion_bookings';
+            readonly field: 'created_at';
             readonly namespace: 'public';
           };
         },
