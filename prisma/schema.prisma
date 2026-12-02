@@ -75,6 +75,7 @@ model InstructorProfile {
 
   user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   courses         Course[]
+  freeDiscussions FreeDiscussion[]
 
   @@map("instructor_profiles")
 }
@@ -137,22 +138,27 @@ model Enrollment {
   @@map("enrollments")
 }
 
-
 model FreeDiscussion {
-  id                Int   @id @default(autoincrement())
-  instructorId      Int   @map("instructor_id")
-  topic             String
-  questions         Json?
-  startAt           DateTime  @default(now()) @map("start_at")
-  durationMinutes   Int @map("duration_minutes")
-  maxCapecity       Int
-  meetingUrl        String
-  level             String
-  language          String
-  status            String    @default("scheduled")
-  createdAt         DateTime  @default(now()) @onCreate(now())  @map("created_at")
-  updatedAt         temporal.UpdatedAt  @map("updated_at")
+  id              Int                @id @default(autoincrement())
+  instructorId    Int                @map("instructor_id")
+  topic           String
+  questions       Json?
+  startAt         DateTime           @map("start_at")
+  durationMinutes Int                @map("duration_minutes")
+  maxCapacity     Int                @map("max_capacity")
+  meetingUrl      String             @map("meeting_url")
+  level           String
+  language        String
+  status          String             @default("scheduled")
+  createdAt       DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt       temporal.UpdatedAt @map("updated_at")
+
+  instructor      InstructorProfile  @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+
+  @@map("free_discussions")
+}
+
+model DiscussionBooking {
+  id        Int       @id @default(autoincrement())
   
-  instructorProfile   InstructorProfile @relation(fields: [instructorId], references: [id], onDelete: Cascade)
-  @@map("free_discussion")
 }

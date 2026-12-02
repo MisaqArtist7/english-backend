@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4b1a71b191c3fa9042ead376cbc1aaab56e98e553f035bd3c48904c79cc1252b'>;
+  StorageHashBase<'baf76694c21216a0891acfe8322068e80b11aa9130ff4780e41bd9f11f6eacd5'>;
 export type ExecutionHash =
-  ExecutionHashBase<'9f216bb63e25bf2fd5aca4a99c5947e7bd5abd20d86d07cdf4cfc792f46cd0d6'>;
+  ExecutionHashBase<'50d0754e3f9546ddd4d3d81b21301fc3cda58c93d20c8314485e79d82b52f9fb'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -351,6 +351,23 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'course' | 'user';
   };
+  export type public_FreeDiscussion = {
+    createdAt: FieldOutputTypes['public']['FreeDiscussion']['createdAt'];
+    durationMinutes: FieldOutputTypes['public']['FreeDiscussion']['durationMinutes'];
+    id: FieldOutputTypes['public']['FreeDiscussion']['id'];
+    instructorId: FieldOutputTypes['public']['FreeDiscussion']['instructorId'];
+    language: FieldOutputTypes['public']['FreeDiscussion']['language'];
+    level: FieldOutputTypes['public']['FreeDiscussion']['level'];
+    maxCapacity: FieldOutputTypes['public']['FreeDiscussion']['maxCapacity'];
+    meetingUrl: FieldOutputTypes['public']['FreeDiscussion']['meetingUrl'];
+    questions: FieldOutputTypes['public']['FreeDiscussion']['questions'];
+    startAt: FieldOutputTypes['public']['FreeDiscussion']['startAt'];
+    status: FieldOutputTypes['public']['FreeDiscussion']['status'];
+    topic: FieldOutputTypes['public']['FreeDiscussion']['topic'];
+    updatedAt: FieldOutputTypes['public']['FreeDiscussion']['updatedAt'];
+    instructor: public_InstructorProfile;
+    readonly [RelationKeys]?: 'instructor';
+  };
   export type public_InstructorProfile = {
     bio: FieldOutputTypes['public']['InstructorProfile']['bio'];
     birthDate: FieldOutputTypes['public']['InstructorProfile']['birthDate'];
@@ -368,8 +385,9 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['InstructorProfile']['updatedAt'];
     userId: FieldOutputTypes['public']['InstructorProfile']['userId'];
     courses: public_Course[];
+    freeDiscussions: public_FreeDiscussion[];
     user: public_User;
-    readonly [RelationKeys]?: 'courses' | 'user';
+    readonly [RelationKeys]?: 'courses' | 'freeDiscussions' | 'user';
   };
   export type public_Otp = {
     createdAt: FieldOutputTypes['public']['Otp']['createdAt'];
@@ -421,6 +439,7 @@ export declare const models: {
     Course: Models.public_Course;
     CourseLesson: Models.public_CourseLesson;
     Enrollment: Models.public_Enrollment;
+    FreeDiscussion: Models.public_FreeDiscussion;
     InstructorProfile: Models.public_InstructorProfile;
     Otp: Models.public_Otp;
     Role: Models.public_Role;
@@ -768,6 +787,124 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'courses';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly free_discussions: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly duration_minutes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly instructor_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly level: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly max_capacity: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly meeting_url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly questions: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly start_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'scheduled'>;
+                  };
+                  readonly many: false;
+                };
+                readonly topic: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'free_discussions_instructor_id_idx_50db9bd8';
+                  readonly prefix: 'free_discussions_instructor_id_idx';
+                  readonly columns: readonly ['instructor_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'free_discussions';
+                    readonly columns: readonly ['instructor_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'instructor_profiles';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1190,6 +1327,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Enrollment';
     };
+    readonly free_discussions: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FreeDiscussion';
+    };
     readonly instructor_profiles: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'InstructorProfile';
@@ -1486,6 +1627,107 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly FreeDiscussion: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly durationMinutes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly instructorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly level: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly maxCapacity: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly meetingUrl: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly questions: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly startAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly topic: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly instructor: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'InstructorProfile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['instructorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'free_discussions';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly durationMinutes: { readonly column: 'duration_minutes' };
+                readonly id: { readonly column: 'id' };
+                readonly instructorId: { readonly column: 'instructor_id' };
+                readonly language: { readonly column: 'language' };
+                readonly level: { readonly column: 'level' };
+                readonly maxCapacity: { readonly column: 'max_capacity' };
+                readonly meetingUrl: { readonly column: 'meeting_url' };
+                readonly questions: { readonly column: 'questions' };
+                readonly startAt: { readonly column: 'start_at' };
+                readonly status: { readonly column: 'status' };
+                readonly topic: { readonly column: 'topic' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
           readonly InstructorProfile: {
             readonly fields: {
               readonly bio: {
@@ -1566,6 +1808,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Course';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['instructorId'];
+                };
+              };
+              readonly freeDiscussions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FreeDiscussion';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1979,6 +2232,35 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'enrollments';
             readonly field: 'enrolled_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'free_discussions';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'free_discussions';
+            readonly field: 'updated_at';
             readonly namespace: 'public';
           };
         },

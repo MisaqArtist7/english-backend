@@ -102,10 +102,11 @@ Table instructor_profiles {
   updated_at timestamp
 }
 
-Table discussion_sessions {
+Table free_discussions {
   id int [pk, increment]
   instructor_id int [not null, ref: > instructor_profiles.id]
   topic varchar [not null]
+  questions json [null]
   start_at timestamp [not null]
   duration_minutes int [not null]
   max_capacity int [not null]
@@ -119,7 +120,7 @@ Table discussion_sessions {
 
 Table discussion_bookings {
   id int [pk, increment]
-  discussion_id int [not null, ref: > discussion_sessions.id]
+  discussion_id int [not null, ref: > free_discussions.id]
   user_id int [not null, ref: > users.id]
   access_type varchar [not null]
   status varchar [default: 'reserved', not null]
