@@ -175,3 +175,4 @@ model DiscussionBooking {
   @@unique([userId, discussionId])
   @@map("discussion_bookings")
 }
+
