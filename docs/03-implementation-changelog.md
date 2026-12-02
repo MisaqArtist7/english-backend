@@ -72,3 +72,16 @@
   - Computed `age` dynamically from `birthDate` on every profile response (never storing stale age in DB).
   - Public endpoints only expose `isVerified: true` profiles; admin verification (`PATCH /instructors/:id/verify`) automatically grants the `instructor` role in `user_roles`.
 - **Next Step:** Design and implement Recorded Courses (`Course`, `CourseLesson`, `Enrollment`) and `CoursesModule`.
+
+### Phase 4 (Step 2): Recorded Courses, Lessons & Enrollments (`CoursesModule`)
+- **Completed:**
+  - Added `Course` (with optional `discountPrice`), `CourseLesson`, and `Enrollment` models in `prisma/schema.prisma`, synced `docs/01-architecture-and-db.md`, and applied to PostgreSQL via `prisma contract emit` + `prisma db update`.
+  - Added `OptionalJwtAuthGuard` (`src/auth/guards/optional-jwt-auth.guard.ts`) so public course pages can detect enrolled students without rejecting guests.
+  - Created `CoursesModule`, `CoursesService`, `CoursesController`, and DTOs (`CreateCourseDto`, `UpdateCourseDto`, `CreateLessonDto`, `UpdateLessonDto`).
+  - Verified live via smoke test confirming automatic `finalPrice`, `savingsAmount`, `discountPercent` computation and masking of paid lesson `videoUrl` (`isLocked: true`) for non-enrolled guests.
+  - Documented all 8 endpoints in `docs/02-api-contract.md`.
+- **Key Business Rules Implemented:**
+  - `discountPrice` must be strictly less than `price`; pricing fields (`finalPrice`, `savingsAmount`, `discountPercent`) are dynamically calculated.
+  - Paid lesson `videoUrl` and `attachmentUrl` are masked unless `isFreePreview` is true or the user is actively enrolled / course owner / admin.
+  - Only verified instructors can create courses; only the owning instructor or admin can edit courses and manage lessons.
+- **Next Step:** Design and implement Live Classes (`LiveClass`, `LiveClassEnrollment`) or Free Discussion Sessions (`DiscussionSession`, `DiscussionBooking`).

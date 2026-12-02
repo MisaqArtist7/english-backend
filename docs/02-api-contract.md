@@ -203,3 +203,71 @@
   }
   ```
 - **Business Rule:** Setting `isVerified: true` automatically assigns the `instructor` role in `user_roles` if not already assigned.
+
+---
+
+## Courses & Lessons (`/api/v1/courses`)
+
+> Every course response automatically includes computed pricing fields: `finalPrice`, `savingsAmount`, and `discountPercent`.
+
+### 1. List Published Courses
+- **Method & Path:** `GET /api/v1/courses`
+- **Authentication:** Public
+- **Query Parameters:**
+  - `language` (optional: `english` | `german`)
+  - `level` (optional: `A1` | `A2` | `B1` | `B2` | `C1` | `C2`)
+- **Success Response (`200 OK`):** Returns published courses with instructor summary, `lessons` count, and computed pricing.
+
+### 2. Get My Enrolled Courses
+- **Method & Path:** `GET /api/v1/courses/my-enrollments`
+- **Authentication:** `Authorization: Bearer <token>`
+- **Success Response (`200 OK`):** Returns active enrollments with full course summary and pricing.
+
+### 3. Get Course Details & Syllabus
+- **Method & Path:** `GET /api/v1/courses/:slug`
+- **Authentication:** Optional (`Authorization: Bearer <token>`)
+- **Security Rule:** For lessons where `isFreePreview: false`, `videoUrl` and `attachmentUrl` are masked as `null` (`isLocked: true`) unless the user has an active `Enrollment`, owns the course, or is an `admin`.
+- **Success Response (`200 OK`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "id": 1,
+      "title": "IELTS Speaking Master",
+      "slug": "ielts-speaking-test",
+      "price": 1500000,
+      "discountPrice": 1050000,
+      "finalPrice": 1050000,
+      "savingsAmount": 450000,
+      "discountPercent": 30,
+      "isEnrolled": false,
+      "lessons": [
+        {
+          "id": 1,
+          "title": "Free Intro",
+          "isFreePreview": true,
+          "videoUrl": "https://cdn.example.com/free.mp4",
+          "isLocked": false
+        },
+        {
+          "id": 2,
+          "title": "Paid Deep Dive",
+          "isFreePreview": false,
+          "videoUrl": null,
+          "isLocked": true
+        }
+      ]
+    }
+  }
+  ```
+
+### 4. Create / Update Course (Verified Instructor or Admin)
+- **Methods & Paths:** `POST /api/v1/courses` and `PATCH /api/v1/courses/:id`
+- **Authentication:** `Authorization: Bearer <token>` (Role: `instructor` or `admin`)
+- **Validation Rule:** If `discountPrice` is provided, it must be strictly less than `price`.
+
+### 5. Manage Course Lessons (Owner Instructor or Admin)
+- **Add Lesson:** `POST /api/v1/courses/:id/lessons`
+- **Update Lesson:** `PATCH /api/v1/courses/lessons/:lessonId`
+- **Delete Lesson:** `DELETE /api/v1/courses/lessons/:lessonId`
+- **Authentication:** `Authorization: Bearer <token>` (Role: `instructor` or `admin`)
