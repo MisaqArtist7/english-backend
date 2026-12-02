@@ -185,6 +185,8 @@ Table live_classes {
   id int [pk, increment]
   instructor_id int [not null, ref: > instructor_profiles.id]
   title varchar [not null]
+  slug varchar [unique, not null]
+  description text [null]
   class_type varchar [not null]
   language varchar [not null]
   level varchar [not null]
@@ -195,6 +197,10 @@ Table live_classes {
   ends_at timestamp [not null]
   meeting_url varchar [not null]
   price int [not null]
+  discount_price int [null]
+  free_discussion_bonus int [default: 0, not null]
+  meta_title varchar [null]
+  meta_description varchar [null]
   status varchar [default: 'open', not null]
   created_at timestamp
   updated_at timestamp
@@ -258,6 +264,8 @@ Table podcasts {
   language varchar [not null]
   level varchar [not null]
   duration_minutes int [null]
+  meta_title varchar [null]
+  meta_description varchar [null]
   status varchar [default: 'draft', not null]
   created_at timestamp
   updated_at timestamp
@@ -286,6 +294,8 @@ Table placement_tests {
   description text [null]
   language varchar [not null]
   duration_minutes int [null]
+  meta_title varchar [null]
+  meta_description varchar [null]
   is_active boolean [default: true, not null]
   created_at timestamp
   updated_at timestamp
