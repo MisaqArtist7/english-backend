@@ -45,3 +45,18 @@
   - Seeded default roles in `roles`: `student` (`دانشجو`), `instructor` (`استاد`), `admin` (`ادمین`), verified idempotency across repeated runs.
   - Enabled `app.enableShutdownHooks()` in `src/main.ts` so `PrismaService.onModuleDestroy()` runs on process termination.
 - **Next Step:** Design and implement the `AuthModule` (OTP request, OTP verification, JWT access token, `JwtAuthGuard`, and `RolesGuard`).
+
+### Phase 3 (Step 2): `AuthModule` (Unified Phone-OTP Auth, JWT & RBAC Guards)
+- **Completed:**
+  - Created `RequestOtpDto` and `VerifyOtpDto` (`src/auth/dto/`) with `class-validator` rules and Swagger `@ApiProperty` decorators.
+  - Created `SmsService` (`src/auth/sms.service.ts`) with console logging in development and a clean provider hook for production SMS gateways.
+  - Created `AuthService` (`src/auth/auth.service.ts`) implementing `requestOtp`, unified `verifyOtp` (login + first-time registration with automatic `student` role assignment), and `getMe`.
+  - Created `JwtAuthGuard`, `RolesGuard`, `@Roles()`, and `@CurrentUser()` (`src/auth/guards/`, `src/auth/decorators/`).
+  - Created `AuthController` (`src/auth/auth.controller.ts`) and `AuthModule` (`src/auth/auth.module.ts`), registered in `AppModule`.
+  - Configured `.env.local`, `.env.prod`, `.env.example`, `.gitignore` (added `.env.prod`), and `ConfigModule` `envFilePath`.
+  - Documented all 3 endpoints in `docs/02-api-contract.md` and verified end-to-end via live HTTP requests (`request-otp` -> `verify-otp` -> `me`).
+- **Key Business Rules Implemented:**
+  - 60-second OTP cooldown (`429 Too Many Requests`), previous unused OTP invalidation, 2-minute expiry, cryptographic `randomInt(100000, 1000000)`.
+  - New users require `fullName` (checked before consuming OTP) and automatically receive the `student` role.
+  - Banned users (`isBanned: true`) are blocked with `403 Forbidden`.
+- **Next Step:** Design and implement the next domain batch in `prisma/schema.prisma` (e.g. `InstructorProfile`, `Course`, `CourseLesson`, `Enrollment`, and `LiveClass`).
