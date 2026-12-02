@@ -32,3 +32,9 @@
   - Composite index on `otp(phone, is_used)` for fast active-OTP lookups.
   - Many-to-many user-role assignment via `user_roles` with `@@unique([user_id, role_id])` and `onDelete: Cascade`.
 - **Next Step:** Set up `PrismaModule` / `PrismaService` in NestJS and seed the default roles (`student`, `instructor`, `admin`), or continue adding the next batch of database models.
+
+### Phase 2 (Batch 2): NestJS `PrismaModule` & `PrismaService`
+- **Completed:**
+  - Created global `PrismaModule` (`src/prisma/prisma.module.ts`) and `PrismaService` (`src/prisma/prisma.service.ts`) reading `DATABASE_URL` via NestJS `ConfigService` and loading `prisma/schema.json` at runtime without violating `tsconfig.build.json`'s `rootDir: ./src`.
+  - Registered `PrismaModule` in `src/app.module.ts` and verified clean build and boot (`pnpm run build` + `node dist/main.js`).
+- **Next Step:** Seed the default roles (`student`, `instructor`, `admin`) and implement the Auth module (OTP request, OTP verification, JWT issuance & AuthGuard).
