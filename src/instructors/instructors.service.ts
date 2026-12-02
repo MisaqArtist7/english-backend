@@ -31,12 +31,7 @@ function calculateAge(birthDate: Date | null): number | null {
 export class InstructorsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private formatProfile<
-    T extends {
-      birthDate: Date | null;
-      user?: { id: number; fullName: string; avatarUrl: string | null };
-    },
-  >(profile: T) {
+  private formatProfile<T extends { birthDate: Date | null }>(profile: T) {
     return {
       ...profile,
       age: calculateAge(profile.birthDate),
