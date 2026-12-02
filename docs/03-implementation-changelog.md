@@ -104,3 +104,16 @@
   - Capacity check (`bookedCount < maxCapacity`), duplicate-booking prevention (`@@unique([userId, discussionId])`), and re-booking after cancellation are all handled cleanly.
   - Cancelling before `startAt` refunds 1 credit when `accessType === "free_credit"`.
 - **Next Step:** Implement Live Classes (`LiveClass` with SEO + `LiveClassEnrollment`) and then Commerce (`Coupon` & `Order` with fulfillment hook granting enrollments + `freeDiscussionBonus` credits).
+
+### Phase 6 (Final): Complete 19-Table Schema & All Remaining Modules (`LiveClasses`, `Orders`, `Podcasts`, `Comments`, `Placement`, `SEO`)
+- **Completed:**
+  - Added all remaining 9 models (`LiveClass`, `LiveClassEnrollment`, `Coupon`, `Order`, `Podcast`, `Comment`, `PlacementTest`, `PlacementQuestion`, `PlacementAttempt`) to `prisma/schema.prisma` (with SEO fields `slug`, `metaTitle`, `metaDescription` and `discountPrice` / `freeDiscussionBonus` on `LiveClass`), synced `docs/01-architecture-and-db.md`, and applied all 36 operations to PostgreSQL via `prisma contract emit` + `prisma db update`.
+  - Implemented `LiveClassesModule` (`src/live-classes/`), `OrdersModule` (`src/orders/`), `PodcastsModule` (`src/podcasts/`), `CommentsModule` (`src/comments/`), `PlacementModule` (`src/placement/`), and `SeoModule` (`src/seo/`), registered all 10 domain modules in `src/app.module.ts`.
+  - Verified clean build (`pnpm run build`) and live end-to-end smoke test covering order creation with percentage coupon, receipt submission, admin approval triggering enrollment + `freeDiscussionBonus` credit grant, placement test server-side grading (`A1`–`C2`), and `GET /api/v1/seo/sitemap`.
+  - Documented every endpoint in `docs/02-api-contract.md`.
+- **Key Business Rules Implemented:**
+  - Unified polymorphic checkout (`orders`) supporting both recorded courses and live classes, coupon validation, card-to-card approval workflow, and automatic fulfillment hook.
+  - Polymorphic nested comment trees with admin moderation (`isApproved`).
+  - Cheat-proof placement tests (correct answers never exposed on `GET`) with automated CEFR level determination.
+  - Dynamic SEO sitemap endpoint for frontend `sitemap.xml` generation.
+- **Next Step:** Connect `english-frontend` using `docs/02-api-contract.md` or `http://localhost:4000/docs`, and wire a real SMS provider in `src/auth/sms.service.ts` + payment gateway before production launch.

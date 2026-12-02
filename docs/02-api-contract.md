@@ -356,3 +356,104 @@ All public indexable entities support optional SEO fields in create/update paylo
     }
   }
   ```
+
+---
+
+## Live Classes (`/api/v1/live-classes`)
+
+> Includes computed pricing (`finalPrice`, `savingsAmount`, `discountPercent`), `enrolledCount`, `remainingCapacity`, and `isEnrolled`. `meetingUrl` is masked as `null` unless the user is enrolled, owns the class, or is an `admin`.
+
+- `GET /api/v1/live-classes` (Optional Auth; query: `language`, `level`, `classType=group|private`)
+- `GET /api/v1/live-classes/my-enrollments` (Auth — student's active live classes with `meetingUrl`)
+- `GET /api/v1/live-classes/:slug` (Optional Auth — details & SEO metadata)
+- `POST /api/v1/live-classes` (Auth: `instructor` | `admin`)
+- `PATCH /api/v1/live-classes/:id` (Auth: Owner `instructor` | `admin`)
+
+---
+
+## Orders & Coupons (`/api/v1/orders`)
+
+### 1. Coupons (Admin Only)
+- `POST /api/v1/orders/coupons` (Auth: `admin`) — `{ code, discountType: "percentage"|"fixed", discountValue, maxUses?, expiresAt?, isActive? }`
+- `GET /api/v1/orders/coupons` (Auth: `admin`)
+
+### 2. Create Order (Course or Live Class)
+- **Method & Path:** `POST /api/v1/orders`
+- **Authentication:** `Authorization: Bearer <token>`
+- **Request Body:**
+  ```json
+  {
+    "orderableType": "course",
+    "orderableId": 1,
+    "couponCode": "WELCOME20",
+    "paymentMethod": "card_to_card"
+  }
+  ```
+- **Success Response (`201 Created`):** Returns order snapshot with `originalAmount`, `discountAmount`, `finalAmount`, and `status` (`"pending"`, or `"paid"` if `finalAmount === 0`).
+
+### 3. Submit Card-to-Card Receipt
+- **Method & Path:** `PATCH /api/v1/orders/:id/receipt`
+- **Authentication:** `Authorization: Bearer <token>` (Order owner)
+- **Request Body:** `{ "receiptImageUrl": "https://cdn.example.com/receipt.jpg" }`
+- **Effect:** Updates status to `"pending_approval"`.
+
+### 4. Review Order & Automatic Fulfillment (Admin Only)
+- **Method & Path:** `PATCH /api/v1/orders/:id/review`
+- **Authentication:** `Authorization: Bearer <token>` (Role: `admin`)
+- **Request Body:** `{ "decision": "paid" | "rejected", "adminNote": "Verified" }`
+- **Fulfillment Hook (`paid`):** Increments `coupons.usedCount`, creates `Enrollment` or `LiveClassEnrollment`, and adds `freeDiscussionBonus` credits to `users.free_discussion_credits`.
+
+### 5. List Orders
+- `GET /api/v1/orders/my` (Auth — current user's orders)
+- `GET /api/v1/orders?status=pending_approval` (Auth: `admin`)
+
+---
+
+## Podcasts (`/api/v1/podcasts`)
+
+- `GET /api/v1/podcasts` (Public; query: `language`, `level` — published episodes only)
+- `GET /api/v1/podcasts/:slug` (Public — full SEO `transcription`, `audioUrl`, `metaTitle`, `metaDescription`)
+- `POST /api/v1/podcasts` (Auth: `admin` | `instructor`)
+- `PATCH /api/v1/podcasts/:id` (Auth: `admin` | `instructor`)
+- `DELETE /api/v1/podcasts/:id` (Auth: `admin`)
+
+---
+
+## Comments (`/api/v1/comments`)
+
+- `GET /api/v1/comments?commentableType=course|podcast&commentableId=1` (Public — returns approved nested comment trees with `replies[]`)
+- `POST /api/v1/comments` (Auth — `{ commentableType, commentableId, parentId?, body }`; created with `isApproved: false`)
+- `GET /api/v1/comments/pending` (Auth: `admin` — moderation queue)
+- `PATCH /api/v1/comments/:id/approve` (Auth: `admin`)
+- `DELETE /api/v1/comments/:id` (Auth: `admin`)
+
+---
+
+## Placement Tests (`/api/v1/placement-tests`)
+
+- `GET /api/v1/placement-tests` (Public; optional `language=english|german`)
+- `GET /api/v1/placement-tests/:slug` (Public — returns ordered questions with `correctOptionIndex` hidden)
+- `POST /api/v1/placement-tests/:id/submit` (Auth — `{ answers: [{ questionId, selectedOptionIndex }] }` -> returns `{ attempt: { score, maxScore, determinedLevel }, percentage }`)
+- `GET /api/v1/placement-tests/my-attempts` (Auth)
+- `POST /api/v1/placement-tests` (Auth: `admin` | `instructor`)
+- `POST /api/v1/placement-tests/:id/questions` (Auth: `admin` | `instructor`)
+
+---
+
+## SEO Sitemap (`/api/v1/seo/sitemap`)
+
+- **Method & Path:** `GET /api/v1/seo/sitemap`
+- **Authentication:** Public
+- **Success Response (`200 OK`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "instructors": [{ "slug": "sara-mohammadi", "updatedAt": "..." }],
+      "courses": [{ "slug": "ielts-speaking-band-8", "updatedAt": "..." }],
+      "liveClasses": [{ "slug": "ielts-intensive-cohort", "updatedAt": "..." }],
+      "podcasts": [{ "slug": "everyday-english-idioms-ep-1", "updatedAt": "..." }],
+      "placementTests": [{ "slug": "general-english-placement", "updatedAt": "..." }]
+    }
+  }
+  ```
