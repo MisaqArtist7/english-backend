@@ -13,6 +13,7 @@ model User {
   userRoles             UserRole[]
   instructorProfile     InstructorProfile?
   enrollments           Enrollment[]
+  discussionBookings    DiscussionBooking[]
 
   @@map("users")
 }
@@ -154,11 +155,22 @@ model FreeDiscussion {
   updatedAt       temporal.UpdatedAt @map("updated_at")
 
   instructor      InstructorProfile  @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  bookings        DiscussionBooking[]
 
   @@map("free_discussions")
 }
 
 model DiscussionBooking {
-  id        Int       @id @default(autoincrement())
-  
+  id           Int            @id @default(autoincrement())
+  discussionId Int            @map("discussion_id")
+  userId       Int            @map("user_id")
+  accessType   String         @default("free_credit") @map("access_type")
+  status       String         @default("reserved")
+  createdAt    DateTime       @default(now()) @onCreate(now()) @map("created_at")
+
+  discussion   FreeDiscussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, discussionId])
+  @@map("discussion_bookings")
 }
