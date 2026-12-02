@@ -90,3 +90,7 @@ model Course {
 
   @@map("courses")
 }
+
+model Enrollment {
+  
+}
