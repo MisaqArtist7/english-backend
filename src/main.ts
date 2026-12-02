@@ -32,6 +32,7 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api/v1');
   app.enableCors();
+  app.enableShutdownHooks();
 
   app.useGlobalPipes(
     new ValidationPipe({
