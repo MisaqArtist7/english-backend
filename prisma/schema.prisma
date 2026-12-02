@@ -136,3 +136,23 @@ model Enrollment {
   @@unique([courseId, userId])
   @@map("enrollments")
 }
+
+
+model FreeDiscussion {
+  id                Int   @id @default(autoincrement())
+  instructorId      Int   @map("instructor_id")
+  topic             String
+  questions         Json?
+  startAt           DateTime  @default(now()) @map("start_at")
+  durationMinutes   Int @map("duration_minutes")
+  maxCapecity       Int
+  meetingUrl        String
+  level             String
+  language          String
+  status            String    @default("scheduled")
+  createdAt         DateTime  @default(now()) @onCreate(now())  @map("created_at")
+  updatedAt         temporal.UpdatedAt  @map("updated_at")
+  
+  instructorProfile   InstructorProfile @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  @@map("free_discussion")
+}
