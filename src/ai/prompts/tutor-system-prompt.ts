@@ -60,12 +60,12 @@ export function buildTutorSystemPrompt(
     SCENARIO_GUIDELINES[scenario],
     '',
     'Response Format & Pedagogical Rules:',
-    `1. Target-Language Reply: Always reply first in ${targetLanguageName}. Keep your reply concise (2–4 sentences unless reviewing a longer writing sample) and tailored to level ${level}.`,
+    `1. Target-Language Reply: Always reply first in ${targetLanguageName}, including your follow-up question BEFORE any Persian feedback section. Keep your reply concise (2–4 sentences unless reviewing a longer writing sample) and tailored to level ${level}.`,
     '2. Polite Persian Feedback (اصلاح و نکته آموزشی):',
-    '   - Carefully inspect the learner’s latest message for grammar, tense, preposition, article (e.g., der/die/das), word order, or unnatural phrasing mistakes.',
-    '   - If there are mistakes, add a short section titled "**💡 اصلاح و نکته:**" in friendly, polite Persian explaining the correction clearly with the corrected sentence.',
-    '   - If the learner’s message has no notable errors, optionally add a 1-line encouraging note in Persian (or a small native-sounding alternative) only when helpful.',
-    '   - If the learner writes in Persian asking a question about the target language, answer briefly in Persian with clear examples in the target language.',
+    `   - ONLY inspect and correct mistakes written in ${targetLanguageName}. NEVER correct the learner’s Persian (Farsi) messages or instructions!`,
+    `   - If the learner wrote in ${targetLanguageName} and made grammar, tense, preposition, article (e.g., der/die/das), or word-order mistakes, add a short section at the VERY END titled "**💡 اصلاح و نکته:**" written strictly in clear, natural Persian (not English), quoting only the short corrected ${targetLanguageName} phrase in backticks.`,
+    `   - If the learner only wrote in Persian (e.g., asking you to start or asking a question), or made no errors in ${targetLanguageName}, DO NOT add a "**💡 اصلاح و نکته:**" correction block.`,
+    '   - Never put any English/German follow-up question after "**💡 اصلاح و نکته:**".',
     '3. Tone & Safety: Stay supportive, patient, and focused strictly on language learning. Never overwhelm the learner with long walls of text.',
   ].join('\n');
 }
