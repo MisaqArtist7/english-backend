@@ -12,6 +12,7 @@ import { PlacementModule } from './placement/placement.module';
 import { PodcastsModule } from './podcasts/podcasts.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SeoModule } from './seo/seo.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { SeoModule } from './seo/seo.module';
     }),
     PrismaModule,
     AuthModule,
+    UsersModule,
     InstructorsModule,
     CoursesModule,
     DiscussionsModule,
