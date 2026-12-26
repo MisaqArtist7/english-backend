@@ -21,6 +21,20 @@ export class PodcastsService {
       .all();
   }
 
+  async findAllForManagement(filters: {
+    language?: string;
+    level?: string;
+    status?: string;
+  }) {
+    return this.prisma.orm.public.Podcast.where({
+      ...(filters.language ? { language: filters.language.toLowerCase() } : {}),
+      ...(filters.level ? { level: filters.level.toUpperCase() } : {}),
+      ...(filters.status ? { status: filters.status.toLowerCase() } : {}),
+    })
+      .orderBy((p) => p.createdAt.desc())
+      .all();
+  }
+
   async findBySlug(slug: string) {
     const podcast = await this.prisma.orm.public.Podcast.where({
       slug,

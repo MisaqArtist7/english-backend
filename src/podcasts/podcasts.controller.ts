@@ -43,6 +43,32 @@ export class PodcastsController {
     return this.podcastsService.findAllPublished({ language, level });
   }
 
+  @Get('manage')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin', 'instructor')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'List all podcasts (draft & published) for Admin / Instructor',
+  })
+  @ApiQuery({ name: 'language', required: false, enum: ['english', 'german'] })
+  @ApiQuery({
+    name: 'level',
+    required: false,
+    enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
+  })
+  @ApiQuery({ name: 'status', required: false, enum: ['draft', 'published'] })
+  findAllForManagement(
+    @Query('language') language?: string,
+    @Query('level') level?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.podcastsService.findAllForManagement({
+      language,
+      level,
+      status,
+    });
+  }
+
   @Get(':slug')
   @ApiOperation({ summary: 'Get published podcast with full transcription by slug' })
   findBySlug(@Param('slug') slug: string) {
