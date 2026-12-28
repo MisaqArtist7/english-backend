@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -8,20 +9,29 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiConsumes,
   ApiOperation,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { CreatePodcastDto } from './dto/create-podcast.dto';
 import { UpdatePodcastDto } from './dto/update-podcast.dto';
-import { PodcastsService } from './podcasts.service';
+import {
+  PodcastsService,
+  type UploadedMediaFile,
+} from './podcasts.service';
 
 @ApiTags('Podcasts')
 @Controller('podcasts')
@@ -73,6 +83,32 @@ export class PodcastsController {
   @ApiOperation({ summary: 'Get published podcast with full transcription by slug' })
   findBySlug(@Param('slug') slug: string) {
     return this.podcastsService.findBySlug(slug);
+  }
+
+  @Post('upload')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin', 'instructor')
+  @ApiBearerAuth()
+  @ApiConsumes('multipart/form-data')
+  @ApiQuery({ name: 'type', required: true, enum: ['audio', 'cover'] })
+  @ApiOperation({
+    summary: 'Upload podcast audio or cover image (Admin / Instructor)',
+  })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 50 * 1024 * 1024 },
+    }),
+  )
+  uploadMedia(
+    @UploadedFile() file: UploadedMediaFile | undefined,
+    @Query('type') type: string,
+    @Req() req: Request,
+  ) {
+    if (type !== 'audio' && type !== 'cover') {
+      throw new BadRequestException('type query param must be audio or cover');
+    }
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    return this.podcastsService.saveUploadedMedia(file, type, baseUrl);
   }
 
   @Post()

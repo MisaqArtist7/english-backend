@@ -39,12 +39,12 @@ export class CreatePodcastDto {
   transcription: string;
 
   @ApiProperty({ example: 'https://cdn.example.com/podcasts/ep1.mp3' })
-  @IsUrl()
+  @IsUrl({ require_tld: false })
   audioUrl: string;
 
   @ApiPropertyOptional({ example: 'https://cdn.example.com/podcasts/ep1-cover.jpg' })
   @IsOptional()
-  @IsUrl()
+  @IsUrl({ require_tld: false })
   coverImageUrl?: string;
 
   @ApiPropertyOptional({ example: 1 })

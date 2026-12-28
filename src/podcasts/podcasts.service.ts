@@ -1,4 +1,8 @@
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -7,9 +11,90 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreatePodcastDto } from './dto/create-podcast.dto';
 import { UpdatePodcastDto } from './dto/update-podcast.dto';
 
+export interface UploadedMediaFile {
+  originalname: string;
+  mimetype: string;
+  size: number;
+  buffer: Buffer;
+}
+
+const ALLOWED_AUDIO_MIME: Record<string, string> = {
+  'audio/mpeg': '.mp3',
+  'audio/mp3': '.mp3',
+  'audio/wav': '.wav',
+  'audio/x-wav': '.wav',
+  'audio/ogg': '.ogg',
+  'audio/mp4': '.m4a',
+  'audio/x-m4a': '.m4a',
+  'audio/aac': '.aac',
+  'audio/webm': '.webm',
+};
+
+const ALLOWED_IMAGE_MIME: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+};
+
+const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 @Injectable()
 export class PodcastsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async saveUploadedMedia(
+    file: UploadedMediaFile | undefined,
+    kind: 'audio' | 'cover',
+    baseUrl: string,
+  ) {
+    if (!file || !file.buffer?.length) {
+      throw new BadRequestException('No file uploaded');
+    }
+
+    const isAudio = kind === 'audio';
+    const allowedMap = isAudio ? ALLOWED_AUDIO_MIME : ALLOWED_IMAGE_MIME;
+    const maxBytes = isAudio ? MAX_AUDIO_BYTES : MAX_IMAGE_BYTES;
+
+    if (file.size > maxBytes) {
+      throw new BadRequestException(
+        isAudio
+          ? 'Audio file exceeds the 50MB limit'
+          : 'Cover image exceeds the 5MB limit',
+      );
+    }
+
+    const mappedExt = allowedMap[file.mimetype.toLowerCase()];
+    if (!mappedExt) {
+      throw new BadRequestException(
+        isAudio
+          ? 'Unsupported audio format. Allowed: MP3, WAV, OGG, M4A, AAC, WEBM'
+          : 'Unsupported image format. Allowed: JPG, PNG, WEBP, GIF',
+      );
+    }
+
+    const originalExt = extname(file.originalname).toLowerCase();
+    const safeExt =
+      originalExt && Object.values(allowedMap).includes(originalExt)
+        ? originalExt
+        : mappedExt;
+
+    const subFolder = isAudio ? 'audio' : 'covers';
+    const dirPath = join(process.cwd(), 'uploads', 'podcasts', subFolder);
+    await mkdir(dirPath, { recursive: true });
+
+    const filename = `${Date.now()}-${randomUUID()}${safeExt}`;
+    await writeFile(join(dirPath, filename), file.buffer);
+
+    const normalizedBase = baseUrl.replace(/\/+$/, '');
+    return {
+      url: `${normalizedBase}/uploads/podcasts/${subFolder}/${filename}`,
+      filename,
+      size: file.size,
+      mimeType: file.mimetype,
+    };
+  }
 
   async findAllPublished(filters: { language?: string; level?: string }) {
     return this.prisma.orm.public.Podcast.where({
