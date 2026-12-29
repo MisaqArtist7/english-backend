@@ -42,8 +42,11 @@ async function bootstrap() {
     process.env.CORS_ORIGIN ??
     'http://localhost:3000,https://english-frontend-snowy.vercel.app'
   )
+    .replace(/^['"]|['"]$/g, '')
     .split(',')
-    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .map((origin) =>
+      origin.trim().replace(/^['"]|['"]$/g, '').replace(/\/+$/, ''),
+    )
     .filter(Boolean);
 
   app.enableCors({
