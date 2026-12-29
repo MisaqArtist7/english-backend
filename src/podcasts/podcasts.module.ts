@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { PodcastsController } from './podcasts.controller';
-import { PodcastsService } from './podcasts.service';
+import { PodcastsController } from './podcasts.controller.js';
+import { PodcastsService } from './podcasts.service.js';
 
 @Module({
   controllers: [PodcastsController],

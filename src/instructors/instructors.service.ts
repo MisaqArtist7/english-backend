@@ -3,10 +3,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { ApplyInstructorDto } from './dto/apply-instructor.dto';
-import { UpdateInstructorProfileDto } from './dto/update-instructor-profile.dto';
-import { VerifyInstructorDto } from './dto/verify-instructor.dto';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { ApplyInstructorDto } from './dto/apply-instructor.dto.js';
+import { UpdateInstructorProfileDto } from './dto/update-instructor-profile.dto.js';
+import { VerifyInstructorDto } from './dto/verify-instructor.dto.js';
 
 function calculateAge(birthDate: Date | null): number | null {
   if (!birthDate) {

@@ -23,15 +23,15 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { CreatePodcastDto } from './dto/create-podcast.dto';
-import { UpdatePodcastDto } from './dto/update-podcast.dto';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { CreatePodcastDto } from './dto/create-podcast.dto.js';
+import { UpdatePodcastDto } from './dto/update-podcast.dto.js';
 import {
   PodcastsService,
   type UploadedMediaFile,
-} from './podcasts.service';
+} from './podcasts.service.js';
 
 @ApiTags('Podcasts')
 @Controller('podcasts')

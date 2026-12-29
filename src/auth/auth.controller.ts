@@ -12,12 +12,12 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { AuthService } from './auth.service';
-import { CurrentUser } from './decorators/current-user.decorator';
-import { RequestOtpDto } from './dto/request-otp.dto';
-import { VerifyOtpDto } from './dto/verify-otp.dto';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import type { JwtPayload } from './interfaces/jwt-payload.interface';
+import { AuthService } from './auth.service.js';
+import { CurrentUser } from './decorators/current-user.decorator.js';
+import { RequestOtpDto } from './dto/request-otp.dto.js';
+import { VerifyOtpDto } from './dto/verify-otp.dto.js';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import type { JwtPayload } from './interfaces/jwt-payload.interface.js';
 
 @ApiTags('Auth')
 @Controller('auth')

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { LiveClassesController } from './live-classes.controller';
-import { LiveClassesService } from './live-classes.service';
+import { LiveClassesController } from './live-classes.controller.js';
+import { LiveClassesService } from './live-classes.service.js';
 
 @Module({
   controllers: [LiveClassesController],

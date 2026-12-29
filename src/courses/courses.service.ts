@@ -8,12 +8,12 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
-import { PrismaService } from '../prisma/prisma.service';
-import { CreateCourseDto } from './dto/create-course.dto';
-import { CreateLessonDto } from './dto/create-lesson.dto';
-import { UpdateCourseDto } from './dto/update-course.dto';
-import { UpdateLessonDto } from './dto/update-lesson.dto';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { CreateCourseDto } from './dto/create-course.dto.js';
+import { CreateLessonDto } from './dto/create-lesson.dto.js';
+import { UpdateCourseDto } from './dto/update-course.dto.js';
+import { UpdateLessonDto } from './dto/update-lesson.dto.js';
 
 export interface UploadedCourseMediaFile {
   originalname: string;

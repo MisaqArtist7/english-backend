@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import {
   AuthenticatedRequest,
   JwtPayload,
-} from '../interfaces/jwt-payload.interface';
+} from '../interfaces/jwt-payload.interface.js';
 
 /**
  * Attaches request.user when a valid Bearer token is present,

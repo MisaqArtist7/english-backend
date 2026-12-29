@@ -14,13 +14,13 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
-import { UpdateUserRoleDto } from './dto/update-user-role.dto';
-import { UsersService } from './users.service';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
+import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
+import { UsersService } from './users.service.js';
 
 @ApiTags('Users (Admin)')
 @ApiBearerAuth()

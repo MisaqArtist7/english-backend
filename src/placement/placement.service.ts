@@ -4,10 +4,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { CreatePlacementQuestionDto } from './dto/create-placement-question.dto';
-import { CreatePlacementTestDto } from './dto/create-placement-test.dto';
-import { SubmitPlacementAttemptDto } from './dto/submit-placement-attempt.dto';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { CreatePlacementQuestionDto } from './dto/create-placement-question.dto.js';
+import { CreatePlacementTestDto } from './dto/create-placement-test.dto.js';
+import { SubmitPlacementAttemptDto } from './dto/submit-placement-attempt.dto.js';
 
 function determineCefrLevel(score: number, maxScore: number): string {
   if (maxScore <= 0) {

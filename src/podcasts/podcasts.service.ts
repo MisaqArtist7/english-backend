@@ -7,9 +7,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { CreatePodcastDto } from './dto/create-podcast.dto';
-import { UpdatePodcastDto } from './dto/update-podcast.dto';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { CreatePodcastDto } from './dto/create-podcast.dto.js';
+import { UpdatePodcastDto } from './dto/update-podcast.dto.js';
 
 export interface UploadedMediaFile {
   originalname: string;

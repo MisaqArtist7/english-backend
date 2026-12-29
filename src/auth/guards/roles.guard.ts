@@ -5,9 +5,9 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { PrismaService } from '../../prisma/prisma.service';
-import { ROLES_KEY } from '../decorators/roles.decorator';
-import { AuthenticatedRequest } from '../interfaces/jwt-payload.interface';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { ROLES_KEY } from '../decorators/roles.decorator.js';
+import { AuthenticatedRequest } from '../interfaces/jwt-payload.interface.js';
 
 @Injectable()
 export class RolesGuard implements CanActivate {

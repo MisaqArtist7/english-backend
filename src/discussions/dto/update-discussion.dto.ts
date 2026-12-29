@@ -3,7 +3,7 @@ import { IsIn, IsOptional } from 'class-validator';
 import {
   CreateDiscussionDto,
   DISCUSSION_STATUSES,
-} from './create-discussion.dto';
+} from './create-discussion.dto.js';
 
 export class UpdateDiscussionDto extends PartialType(CreateDiscussionDto) {
   @ApiPropertyOptional({ enum: DISCUSSION_STATUSES })

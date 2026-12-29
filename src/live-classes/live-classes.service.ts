@@ -5,10 +5,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
-import { PrismaService } from '../prisma/prisma.service';
-import { CreateLiveClassDto } from './dto/create-live-class.dto';
-import { UpdateLiveClassDto } from './dto/update-live-class.dto';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { CreateLiveClassDto } from './dto/create-live-class.dto.js';
+import { UpdateLiveClassDto } from './dto/update-live-class.dto.js';
 
 function computePricing(price: number, discountPrice: number | null) {
   const hasValidDiscount =

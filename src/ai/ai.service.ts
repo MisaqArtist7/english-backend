@@ -11,8 +11,8 @@ import {
   AiChatDto,
   AiChatMessageDto,
   AiScenario,
-} from './dto/ai-chat.dto';
-import { buildTutorSystemPrompt } from './prompts/tutor-system-prompt';
+} from './dto/ai-chat.dto.js';
+import { buildTutorSystemPrompt } from './prompts/tutor-system-prompt.js';
 
 const DEFAULT_AI_MODEL = 'llama-3.3-70b-versatile';
 const MAX_RECENT_MESSAGES = 20;

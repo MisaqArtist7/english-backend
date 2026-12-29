@@ -15,16 +15,16 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
-import { CreateCouponDto } from './dto/create-coupon.dto';
-import { CreateOrderDto } from './dto/create-order.dto';
-import { ReviewOrderDto } from './dto/review-order.dto';
-import { SubmitReceiptDto } from './dto/submit-receipt.dto';
-import { OrdersService } from './orders.service';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
+import { CreateCouponDto } from './dto/create-coupon.dto.js';
+import { CreateOrderDto } from './dto/create-order.dto.js';
+import { ReviewOrderDto } from './dto/review-order.dto.js';
+import { SubmitReceiptDto } from './dto/submit-receipt.dto.js';
+import { OrdersService } from './orders.service.js';
 
 @ApiTags('Orders & Coupons')
 @Controller('orders')

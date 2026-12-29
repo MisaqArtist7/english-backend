@@ -5,10 +5,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
-import { PrismaService } from '../prisma/prisma.service';
-import { CreateDiscussionDto } from './dto/create-discussion.dto';
-import { UpdateDiscussionDto } from './dto/update-discussion.dto';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { CreateDiscussionDto } from './dto/create-discussion.dto.js';
+import { UpdateDiscussionDto } from './dto/update-discussion.dto.js';
 
 @Injectable()
 export class DiscussionsService {

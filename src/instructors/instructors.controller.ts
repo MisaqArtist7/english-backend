@@ -15,15 +15,15 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
-import { ApplyInstructorDto } from './dto/apply-instructor.dto';
-import { UpdateInstructorProfileDto } from './dto/update-instructor-profile.dto';
-import { VerifyInstructorDto } from './dto/verify-instructor.dto';
-import { InstructorsService } from './instructors.service';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
+import { ApplyInstructorDto } from './dto/apply-instructor.dto.js';
+import { UpdateInstructorProfileDto } from './dto/update-instructor-profile.dto.js';
+import { VerifyInstructorDto } from './dto/verify-instructor.dto.js';
+import { InstructorsService } from './instructors.service.js';
 
 @ApiTags('Instructors')
 @Controller('instructors')

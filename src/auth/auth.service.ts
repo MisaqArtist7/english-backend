@@ -11,11 +11,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { randomInt } from 'node:crypto';
-import { PrismaService } from '../prisma/prisma.service';
-import { RequestOtpDto } from './dto/request-otp.dto';
-import { VerifyOtpDto } from './dto/verify-otp.dto';
-import { JwtPayload } from './interfaces/jwt-payload.interface';
-import { SmsService } from './sms.service';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { RequestOtpDto } from './dto/request-otp.dto.js';
+import { VerifyOtpDto } from './dto/verify-otp.dto.js';
+import { JwtPayload } from './interfaces/jwt-payload.interface.js';
+import { SmsService } from './sms.service.js';
 
 const OTP_EXPIRY_MS = 2 * 60 * 1000; // 2 minutes
 const OTP_COOLDOWN_MS = 60 * 1000; // 60 seconds between requests

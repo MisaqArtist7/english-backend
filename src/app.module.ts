@@ -1,18 +1,18 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { AiModule } from './ai/ai.module';
-import { AuthModule } from './auth/auth.module';
-import { CommentsModule } from './comments/comments.module';
-import { CoursesModule } from './courses/courses.module';
-import { DiscussionsModule } from './discussions/discussions.module';
-import { InstructorsModule } from './instructors/instructors.module';
-import { LiveClassesModule } from './live-classes/live-classes.module';
-import { OrdersModule } from './orders/orders.module';
-import { PlacementModule } from './placement/placement.module';
-import { PodcastsModule } from './podcasts/podcasts.module';
-import { PrismaModule } from './prisma/prisma.module';
-import { SeoModule } from './seo/seo.module';
-import { UsersModule } from './users/users.module';
+import { AiModule } from './ai/ai.module.js';
+import { AuthModule } from './auth/auth.module.js';
+import { CommentsModule } from './comments/comments.module.js';
+import { CoursesModule } from './courses/courses.module.js';
+import { DiscussionsModule } from './discussions/discussions.module.js';
+import { InstructorsModule } from './instructors/instructors.module.js';
+import { LiveClassesModule } from './live-classes/live-classes.module.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { PlacementModule } from './placement/placement.module.js';
+import { PodcastsModule } from './podcasts/podcasts.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+import { SeoModule } from './seo/seo.module.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [

@@ -1,4 +1,4 @@
-import { AiLanguage, AiLevel, AiScenario } from '../dto/ai-chat.dto';
+import { AiLanguage, AiLevel, AiScenario } from '../dto/ai-chat.dto.js';
 
 const LEVEL_GUIDELINES: Record<AiLevel, string> = {
   [AiLevel.A1]:

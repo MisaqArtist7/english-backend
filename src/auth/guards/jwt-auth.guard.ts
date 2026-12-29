@@ -8,7 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import {
   AuthenticatedRequest,
   JwtPayload,
-} from '../interfaces/jwt-payload.interface';
+} from '../interfaces/jwt-payload.interface.js';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {

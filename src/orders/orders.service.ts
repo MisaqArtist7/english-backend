@@ -5,11 +5,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { CreateCouponDto } from './dto/create-coupon.dto';
-import { CreateOrderDto } from './dto/create-order.dto';
-import { ReviewOrderDto } from './dto/review-order.dto';
-import { SubmitReceiptDto } from './dto/submit-receipt.dto';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { CreateCouponDto } from './dto/create-coupon.dto.js';
+import { CreateOrderDto } from './dto/create-order.dto.js';
+import { ReviewOrderDto } from './dto/review-order.dto.js';
+import { SubmitReceiptDto } from './dto/submit-receipt.dto.js';
 
 @Injectable()
 export class OrdersService {

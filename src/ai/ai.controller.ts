@@ -21,10 +21,10 @@ import {
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { AiService } from './ai.service';
-import { AiChatDto } from './dto/ai-chat.dto';
-import { AiUserThrottlerGuard } from './guards/ai-user-throttler.guard';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { AiService } from './ai.service.js';
+import { AiChatDto } from './dto/ai-chat.dto.js';
+import { AiUserThrottlerGuard } from './guards/ai-user-throttler.guard.js';
 
 @ApiTags('AI Tutor')
 @Controller('ai')
