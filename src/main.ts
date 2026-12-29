@@ -38,9 +38,12 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api/v1');
 
-  const corsOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:3000')
+  const corsOrigins = (
+    process.env.CORS_ORIGIN ??
+    'http://localhost:3000,https://english-frontend-snowy.vercel.app'
+  )
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   app.enableCors({
