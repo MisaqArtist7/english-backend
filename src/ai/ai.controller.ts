@@ -19,7 +19,6 @@ import {
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { AiService } from './ai.service.js';
@@ -34,7 +33,6 @@ export class AiController {
   @Post('chat')
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard, AiUserThrottlerGuard)
-  @Throttle({ ai_chat: { limit: 20, ttl: 3_600_000 } })
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Stream AI Language Tutor chat response (English / German)',
