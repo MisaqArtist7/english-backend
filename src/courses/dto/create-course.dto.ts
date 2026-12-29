@@ -37,7 +37,7 @@ export class CreateCourseDto {
   description: string;
 
   @ApiProperty({ example: 'https://cdn.example.com/courses/ielts-speaking.jpg' })
-  @IsUrl()
+  @IsUrl({ require_tld: false })
   thumbnailUrl: string;
 
   @ApiProperty({ example: 'english', enum: COURSE_LANGUAGES })

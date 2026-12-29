@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
 import {
   BadRequestException,
   ConflictException,
@@ -11,6 +14,40 @@ import { CreateCourseDto } from './dto/create-course.dto';
 import { CreateLessonDto } from './dto/create-lesson.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { UpdateLessonDto } from './dto/update-lesson.dto';
+
+export interface UploadedCourseMediaFile {
+  originalname: string;
+  mimetype: string;
+  size: number;
+  buffer: Buffer;
+}
+
+const ALLOWED_THUMBNAIL_MIME: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+};
+
+const ALLOWED_VIDEO_MIME: Record<string, string> = {
+  'video/mp4': '.mp4',
+  'video/webm': '.webm',
+  'video/quicktime': '.mov',
+  'video/x-matroska': '.mkv',
+};
+
+const ALLOWED_ATTACHMENT_MIME: Record<string, string> = {
+  'application/pdf': '.pdf',
+  'application/zip': '.zip',
+  'application/x-zip-compressed': '.zip',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+    '.docx',
+  'text/plain': '.txt',
+};
+
+const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 500 * 1024 * 1024;
+const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
 
 function computePricing(price: number, discountPrice: number | null) {
   const hasValidDiscount =
@@ -71,6 +108,117 @@ export class CoursesService {
     }
 
     return course;
+  }
+
+  async saveUploadedMedia(
+    file: UploadedCourseMediaFile | undefined,
+    kind: 'thumbnail' | 'video' | 'attachment',
+    baseUrl: string,
+  ) {
+    if (!file || !file.buffer?.length) {
+      throw new BadRequestException('No file uploaded');
+    }
+
+    const config =
+      kind === 'thumbnail'
+        ? {
+            allowed: ALLOWED_THUMBNAIL_MIME,
+            maxBytes: MAX_THUMBNAIL_BYTES,
+            folder: 'thumbnails',
+            sizeMsg: 'Thumbnail image exceeds the 5MB limit',
+            typeMsg: 'Unsupported image format. Allowed: JPG, PNG, WEBP, GIF',
+          }
+        : kind === 'video'
+          ? {
+              allowed: ALLOWED_VIDEO_MIME,
+              maxBytes: MAX_VIDEO_BYTES,
+              folder: 'videos',
+              sizeMsg: 'Video file exceeds the 500MB limit',
+              typeMsg: 'Unsupported video format. Allowed: MP4, WEBM, MOV, MKV',
+            }
+          : {
+              allowed: ALLOWED_ATTACHMENT_MIME,
+              maxBytes: MAX_ATTACHMENT_BYTES,
+              folder: 'attachments',
+              sizeMsg: 'Attachment exceeds the 25MB limit',
+              typeMsg:
+                'Unsupported attachment format. Allowed: PDF, ZIP, DOCX, TXT',
+            };
+
+    if (file.size > config.maxBytes) {
+      throw new BadRequestException(config.sizeMsg);
+    }
+
+    const mappedExt = config.allowed[file.mimetype.toLowerCase()];
+    if (!mappedExt) {
+      throw new BadRequestException(config.typeMsg);
+    }
+
+    const originalExt = extname(file.originalname).toLowerCase();
+    const safeExt =
+      originalExt && Object.values(config.allowed).includes(originalExt)
+        ? originalExt
+        : mappedExt;
+
+    const dirPath = join(process.cwd(), 'uploads', 'courses', config.folder);
+    await mkdir(dirPath, { recursive: true });
+
+    const filename = `${Date.now()}-${randomUUID()}${safeExt}`;
+    await writeFile(join(dirPath, filename), file.buffer);
+
+    const normalizedBase = baseUrl.replace(/\/+$/, '');
+    return {
+      url: `${normalizedBase}/uploads/courses/${config.folder}/${filename}`,
+      filename,
+      size: file.size,
+      mimeType: file.mimetype,
+    };
+  }
+
+  async findAllForManagement(
+    user: JwtPayload,
+    filters: { language?: string; level?: string; status?: string },
+  ) {
+    const isAdmin = user.roles.includes('admin');
+    let instructorIdFilter: number | undefined;
+
+    if (!isAdmin) {
+      const profile = await this.prisma.orm.public.InstructorProfile.where({
+        userId: user.sub,
+      }).first();
+      if (!profile) {
+        return [];
+      }
+      instructorIdFilter = profile.id;
+    }
+
+    const courses = await this.prisma.orm.public.Course.where({
+      ...(instructorIdFilter !== undefined
+        ? { instructorId: instructorIdFilter }
+        : {}),
+      ...(filters.language ? { language: filters.language.toLowerCase() } : {}),
+      ...(filters.level ? { level: filters.level.toUpperCase() } : {}),
+      ...(filters.status ? { status: filters.status.toLowerCase() } : {}),
+    })
+      .include('instructor', (inst) =>
+        inst
+          .select('id', 'slug', 'headline')
+          .include('user', (u) => u.select('id', 'fullName', 'avatarUrl')),
+      )
+      .include('lessons', (l) => l.orderBy((item) => item.sortOrder.asc()))
+      .orderBy((c) => c.createdAt.desc())
+      .all();
+
+    return courses.map((course) => ({
+      ...this.formatCourse(course),
+      lessonsCount: course.lessons.length,
+    }));
+  }
+
+  async deleteCourse(courseId: number, user: JwtPayload) {
+    await this.ensureCourseOwnerOrAdmin(courseId, user);
+    await this.prisma.orm.public.Course.where({ id: courseId }).delete();
+    return { deleted: true, id: courseId };
   }
 
   async findAllPublished(filters: { language?: string; level?: string }) {
@@ -168,12 +316,32 @@ export class CoursesService {
   }
 
   async createCourse(user: JwtPayload, dto: CreateCourseDto) {
-    const instructorProfile =
+    const isAdmin = user.roles.includes('admin');
+    let instructorProfile =
       await this.prisma.orm.public.InstructorProfile.where({
         userId: user.sub,
       }).first();
 
-    if (!instructorProfile || !instructorProfile.isVerified) {
+    if (!instructorProfile && isAdmin) {
+      instructorProfile =
+        await this.prisma.orm.public.InstructorProfile.where({
+          isVerified: true,
+        }).first();
+
+      if (!instructorProfile) {
+        instructorProfile =
+          await this.prisma.orm.public.InstructorProfile.create({
+            userId: user.sub,
+            slug: `instructor-${user.sub}`,
+            headline: 'مدرس رسمی آکادمی',
+            bio: 'پروفایل مدرس آکادمی',
+            languages: 'english,german',
+            isVerified: true,
+          });
+      }
+    }
+
+    if (!instructorProfile || (!instructorProfile.isVerified && !isAdmin)) {
       throw new ForbiddenException(
         'Only verified instructors can create courses',
       );

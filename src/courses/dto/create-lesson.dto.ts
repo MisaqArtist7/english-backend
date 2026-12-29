@@ -33,7 +33,7 @@ export class CreateLessonDto {
   description?: string;
 
   @ApiProperty({ example: 'https://cdn.example.com/videos/lesson-1.mp4' })
-  @IsUrl()
+  @IsUrl({ require_tld: false })
   videoUrl: string;
 
   @ApiPropertyOptional({ example: true, default: false })
@@ -43,7 +43,7 @@ export class CreateLessonDto {
 
   @ApiPropertyOptional({ example: 'https://cdn.example.com/pdfs/lesson-1.pdf' })
   @IsOptional()
-  @IsUrl()
+  @IsUrl({ require_tld: false })
   attachmentUrl?: string;
 
   @ApiProperty({ example: 1, minimum: 1 })

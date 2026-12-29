@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -8,21 +9,30 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiConsumes,
   ApiOperation,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
-import { CoursesService } from './courses.service';
+import {
+  CoursesService,
+  type UploadedCourseMediaFile,
+} from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { CreateLessonDto } from './dto/create-lesson.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
@@ -46,6 +56,69 @@ export class CoursesController {
     @Query('level') level?: string,
   ) {
     return this.coursesService.findAllPublished({ language, level });
+  }
+
+  @Get('manage')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('instructor', 'admin')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'List courses (draft/published/archived) for Admin / Instructor',
+  })
+  @ApiQuery({ name: 'language', required: false, enum: ['english', 'german'] })
+  @ApiQuery({
+    name: 'level',
+    required: false,
+    enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
+  })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    enum: ['draft', 'published', 'archived'],
+  })
+  findAllForManagement(
+    @CurrentUser() user: JwtPayload,
+    @Query('language') language?: string,
+    @Query('level') level?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.coursesService.findAllForManagement(user, {
+      language,
+      level,
+      status,
+    });
+  }
+
+  @Post('upload')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('instructor', 'admin')
+  @ApiBearerAuth()
+  @ApiConsumes('multipart/form-data')
+  @ApiQuery({
+    name: 'type',
+    required: true,
+    enum: ['thumbnail', 'video', 'attachment'],
+  })
+  @ApiOperation({
+    summary: 'Upload course thumbnail, lesson video, or attachment',
+  })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 500 * 1024 * 1024 },
+    }),
+  )
+  uploadMedia(
+    @UploadedFile() file: UploadedCourseMediaFile | undefined,
+    @Query('type') type: string,
+    @Req() req: Request,
+  ) {
+    if (type !== 'thumbnail' && type !== 'video' && type !== 'attachment') {
+      throw new BadRequestException(
+        'type query param must be thumbnail, video, or attachment',
+      );
+    }
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    return this.coursesService.saveUploadedMedia(file, type, baseUrl);
   }
 
   @Get('my-enrollments')
@@ -90,6 +163,18 @@ export class CoursesController {
     @Body() dto: UpdateCourseDto,
   ) {
     return this.coursesService.updateCourse(id, user, dto);
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Delete a course (Admin only)' })
+  deleteCourse(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.coursesService.deleteCourse(id, user);
   }
 
   @Post(':id/lessons')
