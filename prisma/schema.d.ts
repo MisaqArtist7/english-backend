@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'14319a86fa933596f2399aaccc4bd99db1631a735298763f3b24edb72011de4c'>;
+  StorageHashBase<'149df01e25601f8492c6b76abc28c88884127cfa5dbf467ddf3451c35b564f78'>;
 export type ExecutionHash =
-  ExecutionHashBase<'ce3016a9b7f6d4c46d47e33742dc1ee905d1d8eb8646475bec25654792761f54'>;
+  ExecutionHashBase<'958fff3aeb902e9633d90e9b311574861b5752509ea667685ce63bd4646301af'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -324,33 +324,6 @@ export namespace Models {
     title: FieldOutputTypes['public']['Book']['title'];
     updatedAt: FieldOutputTypes['public']['Book']['updatedAt'];
     readonly [RelationKeys]?: never;
-  };
-  export type public_ChatMessage = {
-    body: FieldOutputTypes['public']['ChatMessage']['body'];
-    createdAt: FieldOutputTypes['public']['ChatMessage']['createdAt'];
-    id: FieldOutputTypes['public']['ChatMessage']['id'];
-    replyToId: FieldOutputTypes['public']['ChatMessage']['replyToId'];
-    roomId: FieldOutputTypes['public']['ChatMessage']['roomId'];
-    userId: FieldOutputTypes['public']['ChatMessage']['userId'];
-    replies: public_ChatMessage[];
-    replyTo: public_ChatMessage | null;
-    room: public_ChatRoom;
-    user: public_User;
-    readonly [RelationKeys]?: 'replies' | 'replyTo' | 'room' | 'user';
-  };
-  export type public_ChatRoom = {
-    createdAt: FieldOutputTypes['public']['ChatRoom']['createdAt'];
-    dailyTopic: FieldOutputTypes['public']['ChatRoom']['dailyTopic'];
-    description: FieldOutputTypes['public']['ChatRoom']['description'];
-    id: FieldOutputTypes['public']['ChatRoom']['id'];
-    isActive: FieldOutputTypes['public']['ChatRoom']['isActive'];
-    language: FieldOutputTypes['public']['ChatRoom']['language'];
-    level: FieldOutputTypes['public']['ChatRoom']['level'];
-    slug: FieldOutputTypes['public']['ChatRoom']['slug'];
-    title: FieldOutputTypes['public']['ChatRoom']['title'];
-    updatedAt: FieldOutputTypes['public']['ChatRoom']['updatedAt'];
-    messages: public_ChatMessage[];
-    readonly [RelationKeys]?: 'messages';
   };
   export type public_Comment = {
     body: FieldOutputTypes['public']['Comment']['body'];
@@ -660,7 +633,6 @@ export namespace Models {
     isBanned: FieldOutputTypes['public']['User']['isBanned'];
     phone: FieldOutputTypes['public']['User']['phone'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
-    chatMessages: public_ChatMessage[];
     comments: public_Comment[];
     discussionBookings: public_DiscussionBooking[];
     enrollments: public_Enrollment[];
@@ -670,7 +642,6 @@ export namespace Models {
     placementAttempts: public_PlacementAttempt[];
     userRoles: public_UserRole[];
     readonly [RelationKeys]?:
-      | 'chatMessages'
       | 'comments'
       | 'discussionBookings'
       | 'enrollments'
@@ -694,8 +665,6 @@ export namespace Models {
 export declare const models: {
   public: {
     Book: Models.public_Book;
-    ChatMessage: Models.public_ChatMessage;
-    ChatRoom: Models.public_ChatRoom;
     Comment: Models.public_Comment;
     Coupon: Models.public_Coupon;
     Course: Models.public_Course;
@@ -878,205 +847,6 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
               ];
-              foreignKeys: readonly [];
-            };
-            readonly chat_messages: {
-              columns: {
-                readonly body: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly created_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
-                  readonly many: false;
-                };
-                readonly reply_to_id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly room_id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly user_id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'chat_messages_reply_to_id_idx_384c8aaa';
-                  readonly prefix: 'chat_messages_reply_to_id_idx';
-                  readonly columns: readonly ['reply_to_id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'chat_messages_room_id_id_idx_214d208b';
-                  readonly prefix: 'chat_messages_room_id_id_idx';
-                  readonly columns: readonly ['room_id', 'id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'chat_messages_room_id_idx_c32a1e8c';
-                  readonly prefix: 'chat_messages_room_id_idx';
-                  readonly columns: readonly ['room_id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'chat_messages_user_id_idx_6c952402';
-                  readonly prefix: 'chat_messages_user_id_idx';
-                  readonly columns: readonly ['user_id'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'chat_messages';
-                    readonly columns: readonly ['room_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'chat_rooms';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'chat_messages';
-                    readonly columns: readonly ['user_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'users';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'chat_messages';
-                    readonly columns: readonly ['reply_to_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'chat_messages';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly chat_rooms: {
-              columns: {
-                readonly created_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly daily_topic: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly description: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
-                  readonly many: false;
-                };
-                readonly is_active: {
-                  readonly dataType: 'pg/bool';
-                  readonly codecId: 'pg/bool@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
-                  };
-                  readonly many: false;
-                };
-                readonly language: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'english'>;
-                  };
-                  readonly many: false;
-                };
-                readonly level: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'B1'>;
-                  };
-                  readonly many: false;
-                };
-                readonly slug: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly title: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly updated_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['slug'] }];
-              indexes: readonly [];
               foreignKeys: readonly [];
             };
             readonly comments: {
@@ -3290,11 +3060,6 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly books: { readonly namespace: 'public' & NamespaceId; readonly model: 'Book' };
-    readonly chat_messages: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'ChatMessage';
-    };
-    readonly chat_rooms: { readonly namespace: 'public' & NamespaceId; readonly model: 'ChatRoom' };
     readonly comments: { readonly namespace: 'public' & NamespaceId; readonly model: 'Comment' };
     readonly coupons: { readonly namespace: 'public' & NamespaceId; readonly model: 'Coupon' };
     readonly course_lessons: {
@@ -3458,177 +3223,6 @@ type ContractBase = Omit<
                 readonly pagesCount: { readonly column: 'pages_count' };
                 readonly slug: { readonly column: 'slug' };
                 readonly status: { readonly column: 'status' };
-                readonly title: { readonly column: 'title' };
-                readonly updatedAt: { readonly column: 'updated_at' };
-              };
-            };
-          };
-          readonly ChatMessage: {
-            readonly fields: {
-              readonly body: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly replyToId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly roomId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly userId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-            };
-            readonly relations: {
-              readonly replies: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ChatMessage';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['replyToId'];
-                };
-              };
-              readonly replyTo: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ChatMessage';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['replyToId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly room: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ChatRoom';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['roomId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly user: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'chat_messages';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly body: { readonly column: 'body' };
-                readonly createdAt: { readonly column: 'created_at' };
-                readonly id: { readonly column: 'id' };
-                readonly replyToId: { readonly column: 'reply_to_id' };
-                readonly roomId: { readonly column: 'room_id' };
-                readonly userId: { readonly column: 'user_id' };
-              };
-            };
-          };
-          readonly ChatRoom: {
-            readonly fields: {
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly dailyTopic: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly description: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly isActive: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
-              };
-              readonly language: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly level: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly slug: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly title: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-            };
-            readonly relations: {
-              readonly messages: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ChatMessage';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['roomId'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'chat_rooms';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly createdAt: { readonly column: 'created_at' };
-                readonly dailyTopic: { readonly column: 'daily_topic' };
-                readonly description: { readonly column: 'description' };
-                readonly id: { readonly column: 'id' };
-                readonly isActive: { readonly column: 'is_active' };
-                readonly language: { readonly column: 'language' };
-                readonly level: { readonly column: 'level' };
-                readonly slug: { readonly column: 'slug' };
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };
@@ -5437,17 +5031,6 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly chatMessages: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ChatMessage';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['userId'];
-                };
-              };
               readonly comments: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -5672,47 +5255,6 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'books';
-            readonly field: 'updated_at';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'chat_messages';
-            readonly field: 'created_at';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'chat_rooms';
-            readonly field: 'created_at';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly onUpdate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'chat_rooms';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };

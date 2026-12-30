@@ -3,7 +3,6 @@ import { ConfigModule } from '@nestjs/config';
 import { AiModule } from './ai/ai.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BooksModule } from './books/books.module.js';
-import { ChatModule } from './chat/chat.module.js';
 import { CommentsModule } from './comments/comments.module.js';
 import { CoursesModule } from './courses/courses.module.js';
 import { DiscussionsModule } from './discussions/discussions.module.js';
@@ -39,7 +38,6 @@ import { UsersModule } from './users/users.module.js';
     BooksModule,
     ExpressionsModule,
     SongsModule,
-    ChatModule,
     CommentsModule,
     PlacementModule,
     SeoModule,
