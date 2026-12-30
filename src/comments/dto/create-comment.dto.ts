@@ -9,7 +9,7 @@ import {
   MinLength,
 } from 'class-validator';
 
-export const COMMENTABLE_TYPES = ['podcast', 'course'] as const;
+export const COMMENTABLE_TYPES = ['podcast', 'course', 'book'] as const;
 
 export class CreateCommentDto {
   @ApiProperty({ example: 'podcast', enum: COMMENTABLE_TYPES })
