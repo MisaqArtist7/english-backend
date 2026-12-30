@@ -398,3 +398,27 @@ model Expression {
   @@index([type, language, level])
   @@map("expressions")
 }
+
+model Song {
+  id              Int                @id @default(autoincrement())
+  title           String
+  slug            String             @unique
+  artist          String
+  description     String?
+  lyrics          String
+  translationFa   String?            @map("translation_fa")
+  audioUrl        String             @map("audio_url")
+  coverImageUrl   String?            @map("cover_image_url")
+  language        String             @default("english")
+  level           String             @default("B1")
+  genre           String             @default("pop")
+  durationMinutes Int?               @map("duration_minutes")
+  metaTitle       String?            @map("meta_title")
+  metaDescription String?            @map("meta_description")
+  status          String             @default("draft")
+  createdAt       DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt       temporal.UpdatedAt @map("updated_at")
+
+  @@index([language, level, genre])
+  @@map("songs")
+}

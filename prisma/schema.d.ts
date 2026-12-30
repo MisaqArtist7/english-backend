@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'af784fd00ca7358f18814a827f5f05f0828b9c74764b99c356df8fae83dc0a32'>;
+  StorageHashBase<'149df01e25601f8492c6b76abc28c88884127cfa5dbf467ddf3451c35b564f78'>;
 export type ExecutionHash =
-  ExecutionHashBase<'df82e96271d052ea7f3ead0786010e438d7e776998d8b0c61a6af3272355c1fa'>;
+  ExecutionHashBase<'958fff3aeb902e9633d90e9b311574861b5752509ea667685ce63bd4646301af'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -603,6 +603,27 @@ export namespace Models {
     userRoles: public_UserRole[];
     readonly [RelationKeys]?: 'userRoles';
   };
+  export type public_Song = {
+    artist: FieldOutputTypes['public']['Song']['artist'];
+    audioUrl: FieldOutputTypes['public']['Song']['audioUrl'];
+    coverImageUrl: FieldOutputTypes['public']['Song']['coverImageUrl'];
+    createdAt: FieldOutputTypes['public']['Song']['createdAt'];
+    description: FieldOutputTypes['public']['Song']['description'];
+    durationMinutes: FieldOutputTypes['public']['Song']['durationMinutes'];
+    genre: FieldOutputTypes['public']['Song']['genre'];
+    id: FieldOutputTypes['public']['Song']['id'];
+    language: FieldOutputTypes['public']['Song']['language'];
+    level: FieldOutputTypes['public']['Song']['level'];
+    lyrics: FieldOutputTypes['public']['Song']['lyrics'];
+    metaDescription: FieldOutputTypes['public']['Song']['metaDescription'];
+    metaTitle: FieldOutputTypes['public']['Song']['metaTitle'];
+    slug: FieldOutputTypes['public']['Song']['slug'];
+    status: FieldOutputTypes['public']['Song']['status'];
+    title: FieldOutputTypes['public']['Song']['title'];
+    translationFa: FieldOutputTypes['public']['Song']['translationFa'];
+    updatedAt: FieldOutputTypes['public']['Song']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_User = {
     avatarUrl: FieldOutputTypes['public']['User']['avatarUrl'];
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
@@ -662,6 +683,7 @@ export declare const models: {
     PlacementTest: Models.public_PlacementTest;
     Podcast: Models.public_Podcast;
     Role: Models.public_Role;
+    Song: Models.public_Song;
     User: Models.public_User;
     UserRole: Models.public_UserRole;
   };
@@ -2733,6 +2755,152 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly songs: {
+              columns: {
+                readonly artist: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly audio_url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly cover_image_url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly duration_minutes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly genre: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pop'>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'english'>;
+                  };
+                  readonly many: false;
+                };
+                readonly level: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'B1'>;
+                  };
+                  readonly many: false;
+                };
+                readonly lyrics: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly meta_description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly meta_title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly slug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'draft'>;
+                  };
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly translation_fa: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['slug'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'songs_language_level_genre_idx_edd6ac8f';
+                  readonly prefix: 'songs_language_level_genre_idx';
+                  readonly columns: readonly ['language', 'level', 'genre'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly user_roles: {
               columns: {
                 readonly created_at: {
@@ -2943,6 +3111,7 @@ type ContractBase = Omit<
     };
     readonly podcasts: { readonly namespace: 'public' & NamespaceId; readonly model: 'Podcast' };
     readonly roles: { readonly namespace: 'public' & NamespaceId; readonly model: 'Role' };
+    readonly songs: { readonly namespace: 'public' & NamespaceId; readonly model: 'Song' };
     readonly user_roles: { readonly namespace: 'public' & NamespaceId; readonly model: 'UserRole' };
     readonly users: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
@@ -4709,6 +4878,115 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Song: {
+            readonly fields: {
+              readonly artist: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly audioUrl: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly coverImageUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly durationMinutes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly genre: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly level: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lyrics: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly metaDescription: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly metaTitle: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly translationFa: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'songs';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly artist: { readonly column: 'artist' };
+                readonly audioUrl: { readonly column: 'audio_url' };
+                readonly coverImageUrl: { readonly column: 'cover_image_url' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly description: { readonly column: 'description' };
+                readonly durationMinutes: { readonly column: 'duration_minutes' };
+                readonly genre: { readonly column: 'genre' };
+                readonly id: { readonly column: 'id' };
+                readonly language: { readonly column: 'language' };
+                readonly level: { readonly column: 'level' };
+                readonly lyrics: { readonly column: 'lyrics' };
+                readonly metaDescription: { readonly column: 'meta_description' };
+                readonly metaTitle: { readonly column: 'meta_title' };
+                readonly slug: { readonly column: 'slug' };
+                readonly status: { readonly column: 'status' };
+                readonly title: { readonly column: 'title' };
+                readonly translationFa: { readonly column: 'translation_fa' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly avatarUrl: {
@@ -5368,6 +5646,35 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'roles';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'songs';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'songs';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };

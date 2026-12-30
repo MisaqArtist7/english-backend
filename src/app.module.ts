@@ -14,6 +14,7 @@ import { PlacementModule } from './placement/placement.module.js';
 import { PodcastsModule } from './podcasts/podcasts.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SeoModule } from './seo/seo.module.js';
+import { SongsModule } from './songs/songs.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
@@ -36,6 +37,7 @@ import { UsersModule } from './users/users.module.js';
     PodcastsModule,
     BooksModule,
     ExpressionsModule,
+    SongsModule,
     CommentsModule,
     PlacementModule,
     SeoModule,
