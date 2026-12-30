@@ -18,6 +18,7 @@ model User {
   orders                Order[]
   comments              Comment[]
   placementAttempts     PlacementAttempt[]
+  chatMessages          ChatMessage[]
 
   @@map("users")
 }
@@ -421,4 +422,38 @@ model Song {
 
   @@index([language, level, genre])
   @@map("songs")
+}
+
+model ChatRoom {
+  id          Int                @id @default(autoincrement())
+  title       String
+  slug        String             @unique
+  description String?
+  dailyTopic  String?            @map("daily_topic")
+  language    String             @default("english")
+  level       String             @default("B1")
+  isActive    Boolean            @default(true) @map("is_active")
+  createdAt   DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt   temporal.UpdatedAt @map("updated_at")
+
+  messages    ChatMessage[]
+
+  @@map("chat_rooms")
+}
+
+model ChatMessage {
+  id        Int           @id @default(autoincrement())
+  roomId    Int           @map("room_id")
+  userId    Int           @map("user_id")
+  replyToId Int?          @map("reply_to_id")
+  body      String
+  createdAt DateTime      @default(now()) @onCreate(now()) @map("created_at")
+
+  room      ChatRoom      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replyTo   ChatMessage?  @relation("ChatMessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies   ChatMessage[] @relation("ChatMessageReplies")
+
+  @@index([roomId, id])
+  @@map("chat_messages")
 }
