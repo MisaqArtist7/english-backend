@@ -65,12 +65,14 @@ export class AuthService {
 
     await this.smsService.sendOtp(dto.phone, code);
 
-    const isDev = this.configService.get<string>('NODE_ENV') === 'development';
+    const exposeDevCode =
+      this.configService.get<string>('NODE_ENV') === 'development' ||
+      this.configService.get<string>('OTP_EXPOSE_DEV_CODE') === 'true';
 
     return {
       message: 'OTP sent successfully',
       expiresInSeconds: OTP_EXPIRY_MS / 1000,
-      ...(isDev ? { devCode: code } : {}),
+      ...(exposeDevCode ? { devCode: code } : {}),
     };
   }
 
