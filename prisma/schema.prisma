@@ -355,3 +355,46 @@ model PlacementAttempt {
 
   @@map("placement_attempts")
 }
+
+model Book {
+  id              Int                @id @default(autoincrement())
+  title           String
+  slug            String             @unique
+  author          String?
+  description     String?
+  coverImageUrl   String?            @map("cover_image_url")
+  fileUrl         String             @map("file_url")
+  audioUrl        String?            @map("audio_url")
+  language        String
+  level           String
+  category        String             @default("story")
+  pagesCount      Int?               @map("pages_count")
+  downloadsCount  Int                @default(0) @map("downloads_count")
+  metaTitle       String?            @map("meta_title")
+  metaDescription String?            @map("meta_description")
+  status          String             @default("draft")
+  createdAt       DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt       temporal.UpdatedAt @map("updated_at")
+
+  @@index([language, level])
+  @@map("books")
+}
+
+model Expression {
+  id                Int                @id @default(autoincrement())
+  type              String
+  phrase            String
+  meaningFa         String             @map("meaning_fa")
+  literalMeaningFa  String?            @map("literal_meaning_fa")
+  exampleSentence   String             @map("example_sentence")
+  exampleMeaningFa  String?            @map("example_meaning_fa")
+  language          String             @default("english")
+  level             String             @default("B1")
+  category          String             @default("daily")
+  status            String             @default("published")
+  createdAt         DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt         temporal.UpdatedAt @map("updated_at")
+
+  @@index([type, language, level])
+  @@map("expressions")
+}

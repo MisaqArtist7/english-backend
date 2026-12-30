@@ -2,9 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AiModule } from './ai/ai.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { BooksModule } from './books/books.module.js';
 import { CommentsModule } from './comments/comments.module.js';
 import { CoursesModule } from './courses/courses.module.js';
 import { DiscussionsModule } from './discussions/discussions.module.js';
+import { ExpressionsModule } from './expressions/expressions.module.js';
 import { InstructorsModule } from './instructors/instructors.module.js';
 import { LiveClassesModule } from './live-classes/live-classes.module.js';
 import { OrdersModule } from './orders/orders.module.js';
@@ -32,6 +34,8 @@ import { UsersModule } from './users/users.module.js';
     LiveClassesModule,
     OrdersModule,
     PodcastsModule,
+    BooksModule,
+    ExpressionsModule,
     CommentsModule,
     PlacementModule,
     SeoModule,
