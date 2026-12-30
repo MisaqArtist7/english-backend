@@ -7,6 +7,7 @@ import { CommentsModule } from './comments/comments.module.js';
 import { CoursesModule } from './courses/courses.module.js';
 import { DiscussionsModule } from './discussions/discussions.module.js';
 import { ExpressionsModule } from './expressions/expressions.module.js';
+import { FlashcardsModule } from './flashcards/flashcards.module.js';
 import { InstructorsModule } from './instructors/instructors.module.js';
 import { LiveClassesModule } from './live-classes/live-classes.module.js';
 import { OrdersModule } from './orders/orders.module.js';
@@ -38,6 +39,7 @@ import { UsersModule } from './users/users.module.js';
     BooksModule,
     ExpressionsModule,
     SongsModule,
+    FlashcardsModule,
     CommentsModule,
     PlacementModule,
     SeoModule,

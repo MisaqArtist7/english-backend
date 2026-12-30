@@ -422,3 +422,21 @@ model Song {
   @@index([language, level, genre])
   @@map("songs")
 }
+
+model Flashcard {
+  id           Int                @id @default(autoincrement())
+  word         String
+  phonetic     String?
+  partOfSpeech String?            @map("part_of_speech")
+  meaningFa    String             @map("meaning_fa")
+  examples     Json
+  language     String             @default("english")
+  level        String             @default("B1")
+  category     String             @default("daily")
+  status       String             @default("published")
+  createdAt    DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt    temporal.UpdatedAt @map("updated_at")
+
+  @@index([language, level, category])
+  @@map("flashcards")
+}

@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'149df01e25601f8492c6b76abc28c88884127cfa5dbf467ddf3451c35b564f78'>;
+  StorageHashBase<'de5028dc00d7533d03b9b3c797a73567ffa0eb4def07282734c9c1fe8af42e2a'>;
 export type ExecutionHash =
-  ExecutionHashBase<'958fff3aeb902e9633d90e9b311574861b5752509ea667685ce63bd4646301af'>;
+  ExecutionHashBase<'49ec11d68b4c450259d272ba57c1e2f046b787b6ba1918a1e0241dc1ad4e2ded'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -428,6 +428,21 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Expression']['updatedAt'];
     readonly [RelationKeys]?: never;
   };
+  export type public_Flashcard = {
+    category: FieldOutputTypes['public']['Flashcard']['category'];
+    createdAt: FieldOutputTypes['public']['Flashcard']['createdAt'];
+    examples: FieldOutputTypes['public']['Flashcard']['examples'];
+    id: FieldOutputTypes['public']['Flashcard']['id'];
+    language: FieldOutputTypes['public']['Flashcard']['language'];
+    level: FieldOutputTypes['public']['Flashcard']['level'];
+    meaningFa: FieldOutputTypes['public']['Flashcard']['meaningFa'];
+    partOfSpeech: FieldOutputTypes['public']['Flashcard']['partOfSpeech'];
+    phonetic: FieldOutputTypes['public']['Flashcard']['phonetic'];
+    status: FieldOutputTypes['public']['Flashcard']['status'];
+    updatedAt: FieldOutputTypes['public']['Flashcard']['updatedAt'];
+    word: FieldOutputTypes['public']['Flashcard']['word'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_FreeDiscussion = {
     createdAt: FieldOutputTypes['public']['FreeDiscussion']['createdAt'];
     durationMinutes: FieldOutputTypes['public']['FreeDiscussion']['durationMinutes'];
@@ -672,6 +687,7 @@ export declare const models: {
     DiscussionBooking: Models.public_DiscussionBooking;
     Enrollment: Models.public_Enrollment;
     Expression: Models.public_Expression;
+    Flashcard: Models.public_Flashcard;
     FreeDiscussion: Models.public_FreeDiscussion;
     InstructorProfile: Models.public_InstructorProfile;
     LiveClass: Models.public_LiveClass;
@@ -1586,6 +1602,116 @@ type ContractBase = Omit<
                   readonly name: 'expressions_type_language_level_idx_e32437ae';
                   readonly prefix: 'expressions_type_language_level_idx';
                   readonly columns: readonly ['type', 'language', 'level'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly flashcards: {
+              columns: {
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'daily'>;
+                  };
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly examples: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'english'>;
+                  };
+                  readonly many: false;
+                };
+                readonly level: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'B1'>;
+                  };
+                  readonly many: false;
+                };
+                readonly meaning_fa: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly part_of_speech: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly phonetic: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'published'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly word: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'flashcards_language_level_category_idx_1f142d34';
+                  readonly prefix: 'flashcards_language_level_category_idx';
+                  readonly columns: readonly ['language', 'level', 'category'];
                   readonly unique: false;
                 },
               ];
@@ -3079,6 +3205,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Expression';
     };
+    readonly flashcards: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Flashcard';
+    };
     readonly free_discussions: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'FreeDiscussion';
@@ -3837,6 +3967,85 @@ type ContractBase = Omit<
                 readonly status: { readonly column: 'status' };
                 readonly type: { readonly column: 'type' };
                 readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly Flashcard: {
+            readonly fields: {
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly examples: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly level: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly meaningFa: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly partOfSpeech: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phonetic: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly word: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'flashcards';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly category: { readonly column: 'category' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly examples: { readonly column: 'examples' };
+                readonly id: { readonly column: 'id' };
+                readonly language: { readonly column: 'language' };
+                readonly level: { readonly column: 'level' };
+                readonly meaningFa: { readonly column: 'meaning_fa' };
+                readonly partOfSpeech: { readonly column: 'part_of_speech' };
+                readonly phonetic: { readonly column: 'phonetic' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly word: { readonly column: 'word' };
               };
             };
           };
@@ -5407,6 +5616,35 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'expressions';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'flashcards';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'flashcards';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };
