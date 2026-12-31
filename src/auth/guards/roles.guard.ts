@@ -37,7 +37,7 @@ export class RolesGuard implements CanActivate {
       .include('userRoles', (ur) => ur.include('role'))
       .first();
 
-    if (!dbUser || dbUser.isBanned) {
+    if (!dbUser || dbUser.isBanned || dbUser.deletedAt !== null) {
       throw new ForbiddenException('Insufficient permissions');
     }
 

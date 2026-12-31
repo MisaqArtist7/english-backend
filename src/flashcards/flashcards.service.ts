@@ -70,7 +70,7 @@ export class FlashcardsService {
         }))
       : undefined;
 
-    return this.prisma.orm.public.Flashcard.where({ id }).update({
+    return this.prisma.orm.public.Flashcard.where({ id }).updateFirst({
       ...(dto.word !== undefined ? { word: dto.word.trim() } : {}),
       ...(dto.phonetic !== undefined
         ? { phonetic: dto.phonetic?.trim() ?? null }
@@ -96,7 +96,7 @@ export class FlashcardsService {
     if (!existing) {
       throw new NotFoundException('Flashcard not found');
     }
-    await this.prisma.orm.public.Flashcard.where({ id }).delete();
+    await this.prisma.orm.public.Flashcard.where({ id }).deleteFirst();
     return { deleted: true, id };
   }
 }

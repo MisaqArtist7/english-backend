@@ -1,6 +1,15 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ArrayMinSize, IsArray, IsInt, Min, ValidateNested } from 'class-validator';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsInt,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 
 export class PlacementAnswerItemDto {
   @ApiProperty({ example: 1 })
@@ -21,4 +30,14 @@ export class SubmitPlacementAttemptDto {
   @ValidateNested({ each: true })
   @Type(() => PlacementAnswerItemDto)
   answers: PlacementAnswerItemDto[];
+
+  @ApiPropertyOptional({
+    example: '550e8400-e29b-41d4-a716-446655440000',
+    description:
+      'Optional client-generated idempotency key to prevent accidental duplicate submissions',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  submissionKey?: string;
 }

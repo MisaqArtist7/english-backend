@@ -63,7 +63,7 @@ export class ExpressionsService {
       throw new NotFoundException('Expression not found');
     }
 
-    return this.prisma.orm.public.Expression.where({ id }).update({
+    return this.prisma.orm.public.Expression.where({ id }).updateFirst({
       ...(dto.type !== undefined ? { type: dto.type } : {}),
       ...(dto.phrase !== undefined ? { phrase: dto.phrase.trim() } : {}),
       ...(dto.meaningFa !== undefined
@@ -92,7 +92,7 @@ export class ExpressionsService {
     if (!existing) {
       throw new NotFoundException('Expression not found');
     }
-    await this.prisma.orm.public.Expression.where({ id }).delete();
+    await this.prisma.orm.public.Expression.where({ id }).deleteFirst();
     return { deleted: true, id };
   }
 }

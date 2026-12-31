@@ -254,7 +254,7 @@ export class LiveClassesService {
       }
     }
 
-    const updated = await this.prisma.orm.public.LiveClass.where({ id }).update({
+    const updated = await this.prisma.orm.public.LiveClass.where({ id }).updateFirst({
       ...(dto.title !== undefined ? { title: dto.title.trim() } : {}),
       ...(dto.slug !== undefined ? { slug: dto.slug } : {}),
       ...(dto.description !== undefined

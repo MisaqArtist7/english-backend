@@ -1,3 +1,4 @@
+import type { NextFunction, Request, Response } from 'express';
 import { join } from 'node:path';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -31,6 +32,15 @@ function formatValidationErrors(
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Block direct unauthenticated static access to private/paid media assets
+  app.use('/uploads/private', (_req: Request, res: Response, _next: NextFunction) => {
+    res.status(403).json({
+      success: false,
+      statusCode: 403,
+      message: 'Direct access to private media is forbidden',
+    });
+  });
 
   app.useStaticAssets(join(process.cwd(), 'uploads'), {
     prefix: '/uploads/',

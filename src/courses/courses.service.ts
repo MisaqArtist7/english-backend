@@ -1,6 +1,3 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { extname, join } from 'node:path';
 import {
   BadRequestException,
   ConflictException,
@@ -10,44 +7,14 @@ import {
 } from '@nestjs/common';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { StorageService } from '../storage/storage.service.js';
+import type { UploadedFilePayload } from '../storage/storage.types.js';
 import { CreateCourseDto } from './dto/create-course.dto.js';
 import { CreateLessonDto } from './dto/create-lesson.dto.js';
 import { UpdateCourseDto } from './dto/update-course.dto.js';
 import { UpdateLessonDto } from './dto/update-lesson.dto.js';
 
-export interface UploadedCourseMediaFile {
-  originalname: string;
-  mimetype: string;
-  size: number;
-  buffer: Buffer;
-}
-
-const ALLOWED_THUMBNAIL_MIME: Record<string, string> = {
-  'image/jpeg': '.jpg',
-  'image/png': '.png',
-  'image/webp': '.webp',
-  'image/gif': '.gif',
-};
-
-const ALLOWED_VIDEO_MIME: Record<string, string> = {
-  'video/mp4': '.mp4',
-  'video/webm': '.webm',
-  'video/quicktime': '.mov',
-  'video/x-matroska': '.mkv',
-};
-
-const ALLOWED_ATTACHMENT_MIME: Record<string, string> = {
-  'application/pdf': '.pdf',
-  'application/zip': '.zip',
-  'application/x-zip-compressed': '.zip',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
-    '.docx',
-  'text/plain': '.txt',
-};
-
-const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
-const MAX_VIDEO_BYTES = 500 * 1024 * 1024;
-const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+export type UploadedCourseMediaFile = UploadedFilePayload;
 
 function computePricing(price: number, discountPrice: number | null) {
   const hasValidDiscount =
@@ -64,7 +31,10 @@ function computePricing(price: number, discountPrice: number | null) {
 
 @Injectable()
 export class CoursesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storageService: StorageService,
+  ) {}
 
   private formatCourse<T extends { price: number; discountPrice: number | null }>(
     course: T,
@@ -115,63 +85,77 @@ export class CoursesService {
     kind: 'thumbnail' | 'video' | 'attachment',
     baseUrl: string,
   ) {
-    if (!file || !file.buffer?.length) {
-      throw new BadRequestException('No file uploaded');
-    }
-
-    const config =
+    const assetKind =
+      kind === 'thumbnail' ? 'image' : kind === 'video' ? 'video' : 'attachment';
+    const folder =
       kind === 'thumbnail'
-        ? {
-            allowed: ALLOWED_THUMBNAIL_MIME,
-            maxBytes: MAX_THUMBNAIL_BYTES,
-            folder: 'thumbnails',
-            sizeMsg: 'Thumbnail image exceeds the 5MB limit',
-            typeMsg: 'Unsupported image format. Allowed: JPG, PNG, WEBP, GIF',
-          }
+        ? 'courses/thumbnails'
         : kind === 'video'
-          ? {
-              allowed: ALLOWED_VIDEO_MIME,
-              maxBytes: MAX_VIDEO_BYTES,
-              folder: 'videos',
-              sizeMsg: 'Video file exceeds the 500MB limit',
-              typeMsg: 'Unsupported video format. Allowed: MP4, WEBM, MOV, MKV',
-            }
-          : {
-              allowed: ALLOWED_ATTACHMENT_MIME,
-              maxBytes: MAX_ATTACHMENT_BYTES,
-              folder: 'attachments',
-              sizeMsg: 'Attachment exceeds the 25MB limit',
-              typeMsg:
-                'Unsupported attachment format. Allowed: PDF, ZIP, DOCX, TXT',
-            };
+          ? 'courses/videos'
+          : 'courses/attachments';
 
-    if (file.size > config.maxBytes) {
-      throw new BadRequestException(config.sizeMsg);
+    return this.storageService.uploadFile(file, {
+      kind: assetKind,
+      folder,
+      visibility: 'public',
+      baseUrl,
+    });
+  }
+
+  async getLessonMediaAccess(lessonId: number, currentUser?: JwtPayload) {
+    const lesson = await this.prisma.orm.public.CourseLesson.where({
+      id: lessonId,
+    })
+      .include('course', (c) => c.include('instructor'))
+      .first();
+
+    if (!lesson || !lesson.course) {
+      throw new NotFoundException('Lesson not found');
     }
 
-    const mappedExt = config.allowed[file.mimetype.toLowerCase()];
-    if (!mappedExt) {
-      throw new BadRequestException(config.typeMsg);
+    const isAdmin = currentUser?.roles.includes('admin') ?? false;
+    const isOwner =
+      currentUser !== undefined &&
+      lesson.course.instructor?.userId === currentUser.sub;
+
+    if (lesson.course.status !== 'published' && !isAdmin && !isOwner) {
+      throw new NotFoundException('Lesson not found');
     }
 
-    const originalExt = extname(file.originalname).toLowerCase();
-    const safeExt =
-      originalExt && Object.values(config.allowed).includes(originalExt)
-        ? originalExt
-        : mappedExt;
+    if (lesson.isFreePreview || isAdmin || isOwner) {
+      return {
+        lessonId: lesson.id,
+        courseId: lesson.courseId,
+        isFreePreview: lesson.isFreePreview,
+        videoUrl: lesson.videoUrl,
+        attachmentUrl: lesson.attachmentUrl,
+      };
+    }
 
-    const dirPath = join(process.cwd(), 'uploads', 'courses', config.folder);
-    await mkdir(dirPath, { recursive: true });
+    if (!currentUser) {
+      throw new ForbiddenException(
+        'برای دسترسی به این درس ابتدا وارد حساب کاربری شده و در دوره ثبت‌نام کنید.',
+      );
+    }
 
-    const filename = `${Date.now()}-${randomUUID()}${safeExt}`;
-    await writeFile(join(dirPath, filename), file.buffer);
+    const enrollment = await this.prisma.orm.public.Enrollment.where({
+      courseId: lesson.courseId,
+      userId: currentUser.sub,
+      status: 'active',
+    }).first();
 
-    const normalizedBase = baseUrl.replace(/\/+$/, '');
+    if (!enrollment) {
+      throw new ForbiddenException(
+        'برای مشاهده این درس نیاز به ثبت‌نام فعال در دوره دارید.',
+      );
+    }
+
     return {
-      url: `${normalizedBase}/uploads/courses/${config.folder}/${filename}`,
-      filename,
-      size: file.size,
-      mimeType: file.mimetype,
+      lessonId: lesson.id,
+      courseId: lesson.courseId,
+      isFreePreview: false,
+      videoUrl: lesson.videoUrl,
+      attachmentUrl: lesson.attachmentUrl,
     };
   }
 
@@ -217,7 +201,7 @@ export class CoursesService {
 
   async deleteCourse(courseId: number, user: JwtPayload) {
     await this.ensureCourseOwnerOrAdmin(courseId, user);
-    await this.prisma.orm.public.Course.where({ id: courseId }).delete();
+    await this.prisma.orm.public.Course.where({ id: courseId }).deleteFirst();
     return { deleted: true, id: courseId };
   }
 
@@ -394,7 +378,7 @@ export class CoursesService {
 
     const updated = await this.prisma.orm.public.Course.where({
       id: courseId,
-    }).update({
+    }).updateFirst({
       ...(dto.title !== undefined ? { title: dto.title.trim() } : {}),
       ...(dto.slug !== undefined ? { slug: dto.slug } : {}),
       ...(dto.description !== undefined
@@ -481,7 +465,7 @@ export class CoursesService {
       }
     }
 
-    return this.prisma.orm.public.CourseLesson.where({ id: lessonId }).update({
+    return this.prisma.orm.public.CourseLesson.where({ id: lessonId }).updateFirst({
       ...(dto.title !== undefined ? { title: dto.title.trim() } : {}),
       ...(dto.slug !== undefined ? { slug: dto.slug } : {}),
       ...(dto.description !== undefined
@@ -511,7 +495,7 @@ export class CoursesService {
     }
 
     await this.ensureCourseOwnerOrAdmin(lesson.courseId, user);
-    await this.prisma.orm.public.CourseLesson.where({ id: lessonId }).delete();
+    await this.prisma.orm.public.CourseLesson.where({ id: lessonId }).deleteFirst();
 
     return { deleted: true, id: lessonId };
   }

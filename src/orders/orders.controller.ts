@@ -105,7 +105,8 @@ export class OrdersController {
   reviewOrder(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: ReviewOrderDto,
+    @CurrentUser() admin: JwtPayload,
   ) {
-    return this.ordersService.reviewOrder(id, dto);
+    return this.ordersService.reviewOrder(id, dto, admin.sub);
   }
 }

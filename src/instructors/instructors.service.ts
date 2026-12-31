@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { AuditService } from '../audit/audit.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ApplyInstructorDto } from './dto/apply-instructor.dto.js';
 import { UpdateInstructorProfileDto } from './dto/update-instructor-profile.dto.js';
@@ -29,7 +30,10 @@ function calculateAge(birthDate: Date | null): number | null {
 
 @Injectable()
 export class InstructorsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditService: AuditService,
+  ) {}
 
   private formatProfile<T extends { birthDate: Date | null }>(profile: T) {
     return {
@@ -139,7 +143,7 @@ export class InstructorsService {
 
     const updated = await this.prisma.orm.public.InstructorProfile.where({
       id: profile.id,
-    }).update({
+    }).updateFirst({
       ...(dto.headline !== undefined ? { headline: dto.headline.trim() } : {}),
       ...(dto.slug !== undefined ? { slug: dto.slug } : {}),
       ...(dto.bio !== undefined ? { bio: dto.bio.trim() } : {}),
@@ -171,7 +175,11 @@ export class InstructorsService {
     return this.formatProfile(updated);
   }
 
-  async setVerification(instructorId: number, dto: VerifyInstructorDto) {
+  async setVerification(
+    instructorId: number,
+    dto: VerifyInstructorDto,
+    actingAdminId?: number,
+  ) {
     const profile = await this.prisma.orm.public.InstructorProfile.where({
       id: instructorId,
     }).first();
@@ -182,7 +190,7 @@ export class InstructorsService {
 
     const updated = await this.prisma.orm.public.InstructorProfile.where({
       id: instructorId,
-    }).update({
+    }).updateFirst({
       isVerified: dto.isVerified,
     });
 
@@ -205,6 +213,20 @@ export class InstructorsService {
         }
       }
     }
+
+    await this.auditService.log({
+      actorId: actingAdminId ?? null,
+      action: dto.isVerified
+        ? 'instructor.verified'
+        : 'instructor.verification_revoked',
+      targetEntity: 'InstructorProfile',
+      targetId: instructorId,
+      metadata: {
+        userId: profile.userId,
+        previousIsVerified: profile.isVerified,
+        nextIsVerified: dto.isVerified,
+      },
+    });
 
     return this.formatProfile(updated ?? { ...profile, isVerified: dto.isVerified });
   }

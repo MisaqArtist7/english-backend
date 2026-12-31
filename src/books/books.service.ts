@@ -160,7 +160,7 @@ export class BooksService {
       throw new NotFoundException('Book not found');
     }
 
-    const updated = await this.prisma.orm.public.Book.where({ id }).update({
+    const updated = await this.prisma.orm.public.Book.where({ id }).updateFirst({
       downloadsCount: book.downloadsCount + 1,
     });
 
@@ -212,7 +212,7 @@ export class BooksService {
       }
     }
 
-    return this.prisma.orm.public.Book.where({ id }).update({
+    return this.prisma.orm.public.Book.where({ id }).updateFirst({
       ...(dto.title !== undefined ? { title: dto.title.trim() } : {}),
       ...(dto.slug !== undefined ? { slug: dto.slug } : {}),
       ...(dto.author !== undefined ? { author: dto.author?.trim() ?? null } : {}),
@@ -243,7 +243,7 @@ export class BooksService {
     if (!book) {
       throw new NotFoundException('Book not found');
     }
-    await this.prisma.orm.public.Book.where({ id }).delete();
+    await this.prisma.orm.public.Book.where({ id }).deleteFirst();
     return { deleted: true, id };
   }
 }

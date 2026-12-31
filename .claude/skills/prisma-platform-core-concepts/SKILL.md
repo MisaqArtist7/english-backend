@@ -2,15 +2,15 @@
 name: prisma-platform-core-concepts
 metadata:
   library: "prisma"
-  library_version: "8.0.0-rc.36"
+  library_version: "8.0.1"
   version: 2026.9.2
 description: >-
   Use when hosting, deploying, or operating an app on the Prisma Platform:
   projects, branches, preview environments, services and their versions,
-  Prisma Postgres databases, object-store buckets, environment variables,
-  custom domains, logs, or the GitHub integration. Triggers on "Prisma
-  Platform", "Prisma Compute", "Prisma Postgres", "Prisma Storage",
-  "preview environment", `prisma deploy`, `prisma dev`, `prisma auth`,
+  Prisma Postgres databases, object-store buckets, environment variables
+  and variable groups, custom domains, logs, or the GitHub integration.
+  Triggers on "Prisma Platform", "Prisma Compute", "Prisma Postgres",
+  "Prisma Storage", "preview environment", `prisma deploy`, `prisma dev`, `prisma auth`,
   `prisma project`, `prisma branch`, `prisma service`, `prisma postgres`,
   `prisma bucket`, `prisma git`, `prisma.config.ts`, promote, rollback.
 ---
@@ -79,7 +79,7 @@ this install plus `prisma skills sync`, not before.
 
 One config file, `prisma.config.ts`, configures the CLI and every product
 it runs. Each top-level key is a section owned by one product, and this CLI
-recognises exactly three: `orm`, `composer`, and `skills`. The composed
+recognises exactly four: `orm`, `composer`, `service`, and `skills`. The composed
 shape:
 
 ```ts
@@ -103,8 +103,13 @@ export default definePrismaConfig({
 });
 ```
 
-`dev` and `deploy` read the `composer` section and nothing else; what goes
-in it belongs to `prisma-composer-core-concepts`. A separate
+`dev` reads the `composer` section and nothing else; what goes in it belongs
+to `prisma-composer-core-concepts`. `deploy` reads the `composer` section
+when a file declares one. The `deploy` key, the section's new name, needs the
+Composer release that names it; with that release installed, `composer` is
+still read, and a file that sets both is refused with `CONFIG.SECTION_TWICE`.
+When no file declares the section, `deploy` deploys the folder as one
+Service and reads the `service` section (see below). A separate
 `prisma-composer.config.ts` is no longer read, and the old setup is refused,
 never silently ignored: `CONFIG.SECTION_MISSING` when no loaded
 `prisma.config.ts` declares a `composer` section, `CONFIG.FIELD_RETIRED`
@@ -122,15 +127,17 @@ old file's `extensions` and `state` into the section, then delete the
 2. **Project**: one product or codebase. Its region is chosen at creation and
    is immutable afterwards; every resource in the project inherits it.
 3. **Branch**: the isolation boundary, named after a git branch. A branch is
-   an environment: it owns its own services, its own databases, its own
-   buckets, and its own environment-variable overrides.
+   an environment: it owns its own services, its own databases, and its own
+   buckets. It receives one variable group from the project (see
+   Environment variables).
 4. Inside a branch: **services** (HTTP apps, deployed as versions),
    **databases**, and **buckets**.
 
 The first branch of a project is the **production** branch. Every branch
 after it is a **preview** branch. Production and previews differ in exactly
-two ways: which environment-variable class they resolve (see below), and
-lifecycle (previews can be reclaimed and torn down; production cannot).
+two ways: which variable group they receive (production always receives the
+`production` group; see below), and lifecycle (previews can be reclaimed and
+torn down; production cannot).
 
 A CLI invocation resolves its project from a directory binding, created when
 a project is created from or linked to the directory and stored in the
@@ -142,16 +149,17 @@ another project or branch explicitly.
 There is no separate "preview environment" object to create or configure. The
 branch is the environment, and branches come into being by deploying to them:
 
-1. **Push a git branch** (with the GitHub integration connected and the
-   deploy workflow in the repository): the workflow builds and deploys, and
-   the platform creates the branch environment on the fly.
+1. **Push a git branch** (with the GitHub integration connected): Prisma
+   Builds builds and deploys it, and the platform creates the branch
+   environment on the fly. A repository on the GitHub Actions builder needs
+   its deploy workflow first; see "Two ways to deploy".
 2. **Deploy an environment from the CLI**: `prisma deploy --environment pr-42`
    creates a branch named `pr-42` and deploys the identical app graph into
    it. An environment name must be a valid git ref name; an invalid name is
    a hard error.
 
-A preview branch that needs a database gets a fresh, empty one, wired in as a
-branch-scoped `DATABASE_URL`. Preview work can never touch production data
+A preview branch that needs a database gets a fresh, empty one, and the
+platform gives that branch's services its connection string. Preview work can never touch production data
 unless you explicitly point it there. Schema comes from your committed
 migrations; data does not follow from production.
 
@@ -166,48 +174,24 @@ Preview lifecycle rules:
 
 ## Two ways to deploy
 
-**GitHub (recommended).** Two pieces, both required: the Prisma GitHub App
-connected to the repository, and a GitHub Actions workflow in the repository
-that runs `prisma/cloud-deploy-action`. The platform does not build on push.
-The workflow builds in the repository's own Actions and deploys with a
-short-lived credential exchanged from the run's OIDC token; the connection
-is what authorises that exchange, and it also tears a preview down when its
-git branch is deleted. Importing the repository in the Console opens a setup
-pull request that adds the workflow. `prisma git connect` only creates the
-connection, so a repository connected from the CLI adds the workflow itself.
-The minimal `.github/workflows/prisma-deploy.yml`:
-
-```yaml
-name: prisma-deploy
-on:
-  push:
-permissions:
-  contents: read
-  id-token: write
-jobs:
-  deploy:
-    if: github.ref_type == 'branch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - uses: oven-sh/setup-bun@v2
-      - uses: prisma/cloud-deploy-action@v1
-        with:
-          build-command: npm run build
-```
-
-From then on, every push of a branch that carries the workflow file runs
-it; GitHub reads workflows from the pushed commit, so a branch created
-before the file was added deploys nothing until it contains the file. A
+**GitHub (recommended).** Connect the Prisma GitHub App to the repository,
+by importing it in the Console or with `prisma git connect`, and Prisma
+Builds builds and deploys every push. The repository needs no workflow. A
 push to the default branch deploys production; a push to any other branch
 creates or updates that branch's preview environment, so previews come free
-with every branch.
-Opening a pull request does not itself deploy anything; previews track
-branch pushes. A connected repository without the workflow gets branch
-bookkeeping and preview teardown from the platform, and no builds.
+with every branch. Opening a pull request does not itself deploy anything;
+previews track branch pushes.
+
+Prisma Builds works from the root of the repository: it installs with the
+root lockfile, runs the `build` script of a Composer app, and runs the
+repository's own `prisma deploy`. A Composer app needs a lockfile and
+`prisma` in its dependencies. A build has 18 minutes.
+
+A repository connected before Prisma Builds, or with the GitHub Actions
+builder, deploys only through a workflow in the repository that runs
+`prisma/cloud-deploy-action`; see that action's README for the file. Do not
+keep that workflow on a repository Prisma Builds deploys: each push then
+deploys twice.
 
 **CLI.** `prisma deploy` deploys production directly; add `--environment <name>`
 for a preview. It deploys the entry file named by `entry` in the `composer`
@@ -230,6 +214,58 @@ deployable app.
 Both paths converge the same declaration, so they are mutually idempotent:
 a repo can be connected to GitHub and still be deployed from the CLI.
 
+**A repository with no `composer` section.** `prisma deploy` deploys the
+current folder as one Service, with no Composer files to write and no
+framework rules. It works out the repository's own commands: install (from
+the lockfile), build (the `build` script), and start. Start is the first of:
+the `start` script unless it runs a development server, a server file or a
+static site the build wrote, an entry file such as `index.ts`. It prints the
+three commands, then deploys exactly what this `deploy` section deploys:
+
+```ts
+import { config, service } from "@prisma/composer-prisma-cloud/control";
+import { definePrismaConfig } from "prisma/config";
+
+export default definePrismaConfig({
+  deploy: config("<name>", {
+    web: service({ install: "npm ci", build: "npm run build", start: "npm run start" }),
+  }),
+});
+```
+
+So the Service's address is `<name>.web`, the same as in earlier releases,
+and every Service gets the project variable `WEB_URL`. Composer stops rather
+than overwrite a `WEB_URL` you set yourself. When only the build output shows
+the start (for example Nuxt's `.output/server/index.mjs`), the folder is built
+once to find it, and the deploy builds it again. A static site gets
+`static: "<folder>"` in place of `start`; a Service with no build step gets
+`build: null`, and one with no dependencies `install: null`. To take over,
+write that section in `prisma.config.ts` yourself. The Service must listen on
+the port in `PORT`. Each setting can be replaced in the `service` section:
+
+```ts
+import { definePrismaConfig } from "prisma/config";
+
+export default definePrismaConfig({
+  service: { build: "npm run docs:build", static: "docs/.vitepress/dist" },
+});
+```
+
+The fields are `install`, `build` (`null` skips the build), `start`,
+`static` (a folder of static files to serve) and `port`. The project is the
+one with the Service's name, created on the first deploy, which needs a
+region in `PRISMA_REGION`. `--name` sets the name (default: the `name` in
+`package.json`, else the folder name), and `--environment <name>` deploys a
+preview. `.git` and dotenv files are never uploaded; set the values the
+Service needs with `prisma project env add`. A Next.js app with no `start`
+script is still built by the CLI itself, with the generated files and a
+copy of what is uploaded in `.prisma/deploy/`, which git ignores. A
+failed install, a failed build and a missing start stop the deploy before
+anything is created: `DEPLOY.SERVICE_INSTALL_FAILED`,
+`DEPLOY.SERVICE_BUILD_FAILED`, `DEPLOY.SERVICE_NO_START`. A member of a
+workspace (monorepo) cannot be deployed as a Service yet:
+`DEPLOY.SERVICE_FILES_OUTSIDE_FOLDER`.
+
 ## Services and versions
 
 A **service** is an HTTP app inside a branch, reachable at a stable URL.
@@ -240,9 +276,10 @@ or followed; the `service` group covers all of it.
 
 Two movements between versions matter:
 
-1. **Promote** takes a version to production by rebuilding it with
-   production-class environment variables. A version built on a preview
-   branch never carries preview configuration into production.
+1. **Promote** takes a version to production by rebuilding it with the
+   `production` group's variables and the production service's own service
+   variables. A version built on a preview branch never carries preview
+   configuration into production.
 2. **Rollback** points production back at a previous version. A stopped
    target is started and health-checked before traffic switches, so rollback
    is zero-downtime.
@@ -296,7 +333,7 @@ it.
 A database outside any project comes from the separate
 [`create-db` tool](https://www.prisma.io/docs/postgres/npx-create-db):
 `npx create-db@latest` needs no account and prints a connection string and a
-claim URL. The database is deleted after 24 hours unless claimed; claiming it
+claim URL. The database is deleted after 72 hours unless claimed; claiming it
 with a Prisma account keeps it for free. Give the user the claim URL itself
 and the deletion time: opening that URL is the only way to keep the database.
 Use it when the user has no Prisma account or project yet. When the project
@@ -322,25 +359,77 @@ code written against it runs unchanged on the platform.
 
 ## Environment variables
 
-Configuration has two independent axes:
+Services receive their environment variables when they deploy. You set two
+kinds:
 
-| Axis | Values | Meaning |
-| --- | --- | --- |
-| Class | `production`, `preview` | Which branches resolve it: production-class values reach the production branch, preview-class values reach every preview |
-| Scope | project template, branch override | A template applies to all branches of its class; an override pins a value to one named preview branch |
+1. **Variable groups** are stored on the project. Each branch receives
+   exactly one group, and every service on that branch gets the group's
+   values.
+2. **Service variables** are stored on one service. For that service only,
+   they win over the group's value for the same key.
+
+Every project has two built-in groups, `production` and `preview`. A project
+can also have up to ten **custom groups**. Each custom group has one rule on
+the branch's git name: `equals <name>` matches one branch, and
+`startsWith <prefix>` matches every branch whose name starts with the prefix
+(shown as `starts-with feat/`). A branch receives its group like this:
+
+1. The production branch receives `production`.
+2. A preview branch receives the custom group whose `equals` rule matches its
+   name. If none does, it receives the custom group with the longest
+   matching `startsWith` rule. If none matches, it receives `preview`.
+
+Groups do not inherit from each other. If a branch receives a custom group,
+it gets none of the `preview` group's values, so the custom group must hold
+every key that branch needs.
+
+A deploy builds its variables in three layers. For the same key, a later
+layer wins:
+
+1. the variables of the branch's group;
+2. the branch's overrides, if any exist;
+3. the service's own service variables.
+
+**Prefer variable groups.** They follow the branch: a new git branch that a
+group's rule matches gets that group's values on its first deploy, with no
+manual step. Each new branch also gets its own database, buckets, and
+services, so it gets a complete working environment with the right
+configuration. Use a service variable only for a value that belongs to one
+service, such as a key that only that service reads.
 
 Rules that bite:
 
-1. Branch overrides exist only for the preview class. Production
-   configuration is always the project template; there is no way to give one
-   production deploy a special value.
-2. Values are write-only. Listing shows names and scopes, never values, and
-   no API returns them. To change a value you replace it.
-3. Variables resolve at deploy time from the branch's class. You never pass
-   environment variables as part of a deploy.
-4. Templates, per-branch overrides, and wholesale dotenv import are all
-   managed through the `project env` group.
-5. `DATABASE_URL` is managed for you when the module declares a database:
+1. Values are write-only. Listing shows keys, never values, and no API
+   returns them. To change a value you replace it.
+2. A change reaches a service on its next deploy. Change a group's variables at
+   any time, then deploy. Service variables change only together with a
+   deploy of that service.
+3. Manage the variables in groups with the `project variable` commands. Every write
+   names a group with `--group <name>`, such as `--group production` or
+   `--group preview`; no write picks a group by default. `--file` imports a
+   dotenv file. A delete needs the key as consent when the run is not
+   interactive: `project variable delete KEY --group <name> --confirm KEY`.
+   `project variable group` lists groups and creates, changes, or deletes
+   custom groups.
+4. In a project with custom groups, the `preview` group no longer reaches
+   every preview branch: a branch that a custom group matches receives that
+   group instead. Write a value to every group whose branches need it.
+5. `project variable list --branch <name>` shows which group a branch
+   receives and where each key comes from. Add `--service <name>` to include
+   that service's service variables.
+6. `project variable` cannot set service variables. Use `prisma deploy --help`
+   to see whether your version can send service variables with a deploy.
+7. Keys that start with `COMPOSER_` are written by Composer and shown as
+   "Managed by Prisma". They are not overrides; do not move or delete them.
+8. Branch overrides (layer 2 above) are per-branch values set with
+   `project env add --branch <name>`. List a branch's overrides with
+   `project variable list --branch <name>`, which marks them `Override`, and
+   delete one with `project env delete KEY --branch <name> --confirm KEY`.
+   Overrides and the `project env`
+   commands will soon be deprecated, and every `project env` command warns
+   about it. Do not add new overrides: put the value in a custom group, or in
+   a service variable when only one service reads it.
+9. `DATABASE_URL` is managed for you when the module declares a database:
    previews get their own fresh database's URL, production gets the
    production database's. Only set it yourself for databases the platform
    does not manage.
@@ -391,9 +480,13 @@ Windows is not supported for the local stack yet.
    service.
 5. **A custom domain stays unverified.** The CNAME to the reported target
    must exist first. Fix DNS, then retry the verification.
-6. **Production shows a stale value after an environment-variable change.**
-   Variables are resolved at deploy time. Re-deploy (or promote) so the new
-   value is picked up.
+6. **A service shows a stale or missing value after a variable change.**
+   Services read variables only when they deploy, so deploy the branch again
+   to pick up the change. Promote only when you mean to release to
+   production. If the value is still wrong, run
+   `prisma project variable list --branch <name> --service <name>`: the
+   branch may receive a custom group that lacks the key, or an override or
+   service variable may win over the group's value.
 7. **An environment name is rejected.** Environment names must be valid git
    ref names; rename it.
 8. **A resource disappeared from the platform after a deploy.** It was
@@ -407,12 +500,12 @@ Windows is not supported for the local stack yet.
 10. **A deployed service errors on its first timestamp read
     (`RUNTIME.TEMPORAL_UNAVAILABLE`).** The runtime has no global
     `Temporal`; see the Compute runtime section for the polyfill.
-11. **The repository is connected, but a push built nothing.** The platform
-    does not build on push; the repository's own workflow does. Make sure
-    `.github/workflows/prisma-deploy.yml` exists on the pushed branch and
-    that a run appears under the repository's Actions tab. A connected
-    repository with no workflow records the branch and deploys nothing, and
-    no error is raised anywhere.
+11. **The repository is connected, but a push built nothing.** Check the
+    build in the Console or with `prisma build list`. A repository on the
+    GitHub Actions builder builds only through its own
+    `.github/workflows/prisma-deploy.yml`, which must exist on the pushed
+    branch; without it the platform records the branch and deploys nothing,
+    and no error is raised anywhere.
 
 ## What the platform doesn't do yet
 
@@ -429,9 +522,6 @@ Name the gap instead of inventing an API:
    enough to name here.
 4. **No bucket rename** and no bucket-to-branch re-association after
    creation; re-create instead.
-5. **No build on push without a workflow.** The GitHub connection authorises
-   deploys and tears previews down; it never starts a build. The
-   `prisma/cloud-deploy-action` workflow is the build.
 
 For anything else missing, run the nearest group with `--help` before
 concluding it does not exist, and route requests with `prisma feedback`

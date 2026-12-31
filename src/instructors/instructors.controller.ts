@@ -85,7 +85,8 @@ export class InstructorsController {
   setVerification(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: VerifyInstructorDto,
+    @CurrentUser() admin: JwtPayload,
   ) {
-    return this.instructorsService.setVerification(id, dto);
+    return this.instructorsService.setVerification(id, dto, admin.sub);
   }
 }

@@ -1,5 +1,10 @@
 // use prisma-8
 
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
 model User {
   id                    Int                @id @default(autoincrement())
   fullName              String             @map("full_name")
@@ -7,9 +12,10 @@ model User {
   avatarUrl             String?            @map("avatar_url")
   freeDiscussionCredits Int                @default(0) @map("free_discussion_credits")
   isBanned              Boolean            @default(false) @map("is_banned")
+  deletedAt             DateTime?          @map("deleted_at")
   createdAt             DateTime           @default(now()) @onCreate(now()) @map("created_at")
   updatedAt             temporal.UpdatedAt @map("updated_at")
-  
+
   userRoles             UserRole[]
   instructorProfile     InstructorProfile?
   enrollments           Enrollment[]
@@ -18,21 +24,71 @@ model User {
   orders                Order[]
   comments              Comment[]
   placementAttempts     PlacementAttempt[]
+  placementRequests     PlacementRequest[]      @relation("StudentPlacementRequests")
+  placementLevelHistory PlacementLevelHistory[] @relation("UserPlacementLevelHistory")
+  changedPlacementLevels PlacementLevelHistory[] @relation("ChangedByPlacementLevelHistory")
+  sessionAttendances    SessionAttendance[]     @relation("StudentSessionAttendances")
+  recordedAttendances   SessionAttendance[]     @relation("RecordedSessionAttendances")
+  notifications         Notification[]
+  auditLogs             AuditLog[]
 
+  @@index([isBanned, deletedAt])
+  @@index([createdAt])
   @@map("users")
 }
 
 model Otp {
-  id        Int                @id @default(autoincrement())
-  phone     String
-  otpCode   String             @map("otp_code")
-  isUsed    Boolean            @default(false) @map("is_used")
-  expiresAt DateTime           @map("expires_at")
-  createdAt DateTime           @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt temporal.UpdatedAt @map("updated_at")
+  id          Int                @id @default(autoincrement())
+  phone       String
+  otpCode     String             @map("otp_code")
+  attempts    Int                @default(0)
+  maxAttempts Int                @default(5) @map("max_attempts")
+  isUsed      Boolean            @default(false) @map("is_used")
+  expiresAt   DateTime           @map("expires_at")
+  createdAt   DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt   temporal.UpdatedAt @map("updated_at")
 
   @@index([phone, isUsed])
+  @@index([expiresAt])
   @@map("otp")
+}
+
+model AuditLog {
+  id           Int      @id @default(autoincrement())
+  actorId      Int?     @map("actor_id")
+  action       String
+  targetEntity String   @map("target_entity")
+  targetId     String?  @map("target_id")
+  metadata     Json?
+  ipAddress    String?  @map("ip_address")
+  createdAt    DateTime @default(now()) @onCreate(now()) @map("created_at")
+
+  actor        User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([targetEntity, targetId])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
+
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  channel   String    @default("in_app")
+  eventType String    @map("event_type")
+  title     String
+  body      String
+  dedupKey  String?   @unique @map("dedup_key")
+  isRead    Boolean   @default(false) @map("is_read")
+  readAt    DateTime? @map("read_at")
+  metadata  Json?
+  createdAt DateTime  @default(now()) @onCreate(now()) @map("created_at")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@index([eventType, createdAt])
+  @@map("notifications")
 }
 
 model Role {
@@ -79,10 +135,14 @@ model InstructorProfile {
   updatedAt       temporal.UpdatedAt @map("updated_at")
 
   user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  courses         Course[]
-  freeDiscussions FreeDiscussion[]
-  liveClasses     LiveClass[]
+  courses           Course[]
+  freeDiscussions   FreeDiscussion[]
+  liveClasses       LiveClass[]
+  availabilities    InstructorAvailability[]
+  placementRequests PlacementRequest[]
+  placementReviews  PlacementReview[]
 
+  @@index([isVerified])
   @@map("instructor_profiles")
 }
 
@@ -108,6 +168,9 @@ model Course {
   lessons       CourseLesson[]
   enrollments   Enrollment[]
 
+  @@index([instructorId])
+  @@index([status, language, level])
+  @@index([createdAt])
   @@map("courses")
 }
 
@@ -128,6 +191,7 @@ model CourseLesson {
   course          Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([courseId, slug])
+  @@index([courseId, sortOrder])
   @@map("course_lessons")
 }
 
@@ -138,10 +202,12 @@ model Enrollment {
   enrolledAt DateTime @default(now()) @onCreate(now()) @map("enrolled_at")
   status     String   @default("active")
 
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Restrict)
 
   @@unique([courseId, userId])
+  @@index([userId, status])
+  @@index([courseId, status])
   @@map("enrollments")
 }
 
@@ -163,6 +229,9 @@ model FreeDiscussion {
   instructor      InstructorProfile  @relation(fields: [instructorId], references: [id], onDelete: Cascade)
   bookings        DiscussionBooking[]
 
+  @@index([instructorId])
+  @@index([status, startAt])
+  @@index([language, level])
   @@map("free_discussions")
 }
 
@@ -175,9 +244,11 @@ model DiscussionBooking {
   createdAt    DateTime       @default(now()) @onCreate(now()) @map("created_at")
 
   discussion   FreeDiscussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
-  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User           @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@unique([userId, discussionId])
+  @@index([discussionId, status])
+  @@index([userId, status])
   @@map("discussion_bookings")
 }
 
@@ -210,8 +281,70 @@ model LiveClass {
 
   instructor          InstructorProfile     @relation(fields: [instructorId], references: [id], onDelete: Cascade)
   enrollments         LiveClassEnrollment[]
+  sessions            LiveClassSession[]
 
+  @@index([instructorId])
+  @@index([status, startsAt])
+  @@index([language, level, classType])
   @@map("live_classes")
+}
+
+model LiveClassSession {
+  id              Int                 @id @default(autoincrement())
+  liveClassId     Int                 @map("live_class_id")
+  sessionNumber   Int                 @default(1) @map("session_number")
+  title           String
+  startsAt        DateTime            @map("starts_at")
+  endsAt          DateTime            @map("ends_at")
+  meetingUrl      String?             @map("meeting_url")
+  status          String              @default("scheduled")
+  cancelReason    String?             @map("cancel_reason")
+  rescheduledFrom DateTime?           @map("rescheduled_from")
+  createdAt       DateTime            @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt       temporal.UpdatedAt  @map("updated_at")
+
+  liveClass       LiveClass           @relation(fields: [liveClassId], references: [id], onDelete: Cascade)
+  attendances     SessionAttendance[]
+
+  @@index([liveClassId, startsAt])
+  @@index([status, startsAt])
+  @@map("live_class_sessions")
+}
+
+model SessionAttendance {
+  id           Int              @id @default(autoincrement())
+  sessionId    Int              @map("session_id")
+  userId       Int              @map("user_id")
+  status       String           @default("present")
+  note         String?
+  recordedById Int?             @map("recorded_by_id")
+  recordedAt   DateTime         @default(now()) @onCreate(now()) @map("recorded_at")
+
+  session      LiveClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user         User             @relation("StudentSessionAttendances", fields: [userId], references: [id], onDelete: Restrict)
+  recordedBy   User?            @relation("RecordedSessionAttendances", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@unique([sessionId, userId])
+  @@index([sessionId])
+  @@index([userId])
+  @@map("session_attendances")
+}
+
+model InstructorAvailability {
+  id           Int                @id @default(autoincrement())
+  instructorId Int                @map("instructor_id")
+  dayOfWeek    Int                @map("day_of_week")
+  startMinute  Int                @map("start_minute")
+  endMinute    Int                @map("end_minute")
+  timezone     String             @default("Asia/Tehran")
+  isActive     Boolean            @default(true) @map("is_active")
+  createdAt    DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt    temporal.UpdatedAt @map("updated_at")
+
+  instructor   InstructorProfile  @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+
+  @@index([instructorId, dayOfWeek, isActive], map: "inst_avail_day_active_idx")
+  @@map("instructor_availabilities")
 }
 
 model LiveClassEnrollment {
@@ -221,10 +354,12 @@ model LiveClassEnrollment {
   enrolledAt  DateTime  @default(now()) @onCreate(now()) @map("enrolled_at")
   status      String    @default("active")
 
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  liveClass   LiveClass @relation(fields: [liveClassId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  liveClass   LiveClass @relation(fields: [liveClassId], references: [id], onDelete: Restrict)
 
   @@unique([userId, liveClassId])
+  @@index([userId, status])
+  @@index([liveClassId, status])
   @@map("live_class_enrollments")
 }
 
@@ -250,6 +385,7 @@ model Order {
   orderableId     Int       @map("orderable_id")
   orderableType   String    @map("orderable_type")
   couponId        Int?      @map("coupon_id")
+  currencyUnit    String    @default("toman") @map("currency_unit")
   originalAmount  Int       @map("original_amount")
   discountAmount  Int       @default(0) @map("discount_amount")
   finalAmount     Int       @map("final_amount")
@@ -261,11 +397,54 @@ model Order {
   paidAt          DateTime? @map("paid_at")
   createdAt       DateTime  @default(now()) @onCreate(now()) @map("created_at")
 
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User      @relation(fields: [userId], references: [id], onDelete: Restrict)
   coupon          Coupon?   @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  payments        Payment[]
 
   @@index([orderableType, orderableId])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([couponId])
   @@map("orders")
+}
+
+model Payment {
+  id           Int                @id @default(autoincrement())
+  orderId      Int                @map("order_id")
+  provider     String
+  amount       Int
+  currencyUnit String             @default("toman") @map("currency_unit")
+  authority    String?            @unique
+  refId        String?            @map("ref_id")
+  cardPan      String?            @map("card_pan")
+  status       String             @default("initiated")
+  verifiedAt   DateTime?          @map("verified_at")
+  failureReason String?           @map("failure_reason")
+  metadata     Json?
+  createdAt    DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt    temporal.UpdatedAt @map("updated_at")
+
+  order        Order              @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  attempts     PaymentAttempt[]
+
+  @@index([orderId, createdAt])
+  @@index([status, createdAt])
+  @@map("payments")
+}
+
+model PaymentAttempt {
+  id          Int      @id @default(autoincrement())
+  paymentId   Int      @map("payment_id")
+  action      String
+  status      String
+  gatewayCode String?  @map("gateway_code")
+  rawResponse Json?    @map("raw_response")
+  createdAt   DateTime @default(now()) @onCreate(now()) @map("created_at")
+
+  payment     Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentId, createdAt])
+  @@map("payment_attempts")
 }
 
 model Podcast {
@@ -286,6 +465,7 @@ model Podcast {
   createdAt       DateTime           @default(now()) @onCreate(now()) @map("created_at")
   updatedAt       temporal.UpdatedAt @map("updated_at")
 
+  @@index([status, language, level])
   @@map("podcasts")
 }
 
@@ -305,6 +485,8 @@ model Comment {
   replies         Comment[]          @relation("CommentReplies")
 
   @@index([commentableType, commentableId])
+  @@index([isApproved, createdAt])
+  @@index([userId])
   @@map("comments")
 }
 
@@ -314,6 +496,8 @@ model PlacementTest {
   slug            String              @unique
   description     String?
   language        String
+  version         Int                 @default(1)
+  assessmentPath  String              @default("quick_online") @map("assessment_path")
   durationMinutes Int?                @map("duration_minutes")
   metaTitle       String?             @map("meta_title")
   metaDescription String?             @map("meta_description")
@@ -321,39 +505,181 @@ model PlacementTest {
   createdAt       DateTime            @default(now()) @onCreate(now()) @map("created_at")
   updatedAt       temporal.UpdatedAt  @map("updated_at")
 
+  sections        PlacementSection[]
   questions       PlacementQuestion[]
   attempts        PlacementAttempt[]
 
   @@map("placement_tests")
 }
 
+model PlacementSection {
+  id          Int                 @id @default(autoincrement())
+  testId      Int                 @map("test_id")
+  skill       String
+  title       String
+  description String?
+  sortOrder   Int                 @map("sort_order")
+
+  test        PlacementTest       @relation(fields: [testId], references: [id], onDelete: Cascade)
+  questions   PlacementQuestion[]
+
+  @@index([testId, sortOrder])
+  @@map("placement_sections")
+}
+
 model PlacementQuestion {
-  id                 Int           @id @default(autoincrement())
-  testId             Int           @map("test_id")
-  questionText       String        @map("question_text")
+  id                 Int               @id @default(autoincrement())
+  testId             Int               @map("test_id")
+  sectionId          Int?              @map("section_id")
+  skill              String            @default("grammar")
+  questionType       String            @default("multiple_choice") @map("question_type")
+  passage            String?
+  audioUrl           String?           @map("audio_url")
+  questionText       String            @map("question_text")
   options            Json
-  correctOptionIndex Int           @map("correct_option_index")
-  points             Int           @default(1)
-  sortOrder          Int           @map("sort_order")
+  correctOptionIndex Int               @map("correct_option_index")
+  points             Int               @default(1)
+  sortOrder          Int               @map("sort_order")
+  isActive           Boolean           @default(true) @map("is_active")
 
-  test               PlacementTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+  test               PlacementTest     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  section            PlacementSection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  answers            PlacementAnswer[]
 
+  @@index([testId, sortOrder])
+  @@index([sectionId, sortOrder])
   @@map("placement_questions")
 }
 
 model PlacementAttempt {
-  id              Int           @id @default(autoincrement())
-  userId          Int           @map("user_id")
-  testId          Int           @map("test_id")
+  id              Int                    @id @default(autoincrement())
+  userId          Int                    @map("user_id")
+  testId          Int                    @map("test_id")
+  testVersion     Int                    @default(1) @map("test_version")
+  submissionKey   String?                @unique @map("submission_key")
   score           Int
-  maxScore        Int           @map("max_score")
-  determinedLevel String        @map("determined_level")
-  completedAt     DateTime      @default(now()) @onCreate(now()) @map("completed_at")
+  maxScore        Int                    @map("max_score")
+  determinedLevel String                 @map("determined_level")
+  isEstimated     Boolean                @default(true) @map("is_estimated")
+  completedAt     DateTime               @default(now()) @onCreate(now()) @map("completed_at")
 
-  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  test            PlacementTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+  user            User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  test            PlacementTest          @relation(fields: [testId], references: [id], onDelete: Restrict)
+  answers         PlacementAnswer[]
+  skillResults    PlacementSkillResult[]
 
+  @@index([userId, completedAt])
+  @@index([testId])
   @@map("placement_attempts")
+}
+
+model PlacementAnswer {
+  id                  Int               @id @default(autoincrement())
+  attemptId           Int               @map("attempt_id")
+  questionId          Int               @map("question_id")
+  selectedOptionIndex Int               @map("selected_option_index")
+  isCorrect           Boolean           @map("is_correct")
+  earnedPoints        Int               @map("earned_points")
+  questionSnapshot    Json?             @map("question_snapshot")
+
+  attempt             PlacementAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question            PlacementQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@map("placement_answers")
+}
+
+model PlacementSkillResult {
+  id             Int              @id @default(autoincrement())
+  attemptId      Int              @map("attempt_id")
+  skill          String
+  score          Int
+  maxScore       Int              @map("max_score")
+  percentage     Int
+  estimatedLevel String           @map("estimated_level")
+
+  attempt        PlacementAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, skill])
+  @@index([attemptId])
+  @@map("placement_skill_results")
+}
+
+model PlacementRequest {
+  id                        Int                     @id @default(autoincrement())
+  studentId                 Int                     @map("student_id")
+  language                  String                  @default("english")
+  assessmentType            String                  @default("complete_instructor") @map("assessment_type")
+  preferredPlatform         String                  @map("preferred_platform")
+  studentContactHandle      String?                 @map("student_contact_handle")
+  studentNote               String?                 @map("student_note")
+  communicationLink         String?                 @map("communication_link")
+  communicationInstructions String?                 @map("communication_instructions")
+  assignedInstructorId      Int?                    @map("assigned_instructor_id")
+  status                    String                  @default("pending")
+  instructorNotes           String?                 @map("instructor_notes")
+  finalCefrLevel            String?                 @map("final_cefr_level")
+  completedAt               DateTime?               @map("completed_at")
+  createdAt                 DateTime                @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt                 temporal.UpdatedAt      @map("updated_at")
+
+  student                   User                    @relation("StudentPlacementRequests", fields: [studentId], references: [id], onDelete: Restrict)
+  assignedInstructor        InstructorProfile?      @relation(fields: [assignedInstructorId], references: [id], onDelete: SetNull)
+  reviews                   PlacementReview[]
+  levelHistory              PlacementLevelHistory[]
+
+  @@index([studentId, createdAt])
+  @@index([assignedInstructorId, status])
+  @@index([status, createdAt])
+  @@map("placement_requests")
+}
+
+model PlacementReview {
+  id                 Int                @id @default(autoincrement())
+  requestId          Int                @map("request_id")
+  instructorId       Int                @map("instructor_id")
+  speakingLevel      String?            @map("speaking_level")
+  listeningLevel     String?            @map("listening_level")
+  grammarLevel       String?            @map("grammar_level")
+  vocabularyLevel    String?            @map("vocabulary_level")
+  readingLevel       String?            @map("reading_level")
+  pronunciationScore Int?               @map("pronunciation_score")
+  fluencyScore       Int?               @map("fluency_score")
+  overallCefrLevel   String             @map("overall_cefr_level")
+  strengths          String?
+  weaknesses         String?
+  recommendations    String?
+  privateNotes       String?            @map("private_notes")
+  createdAt          DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt          temporal.UpdatedAt @map("updated_at")
+
+  request            PlacementRequest   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  instructor         InstructorProfile  @relation(fields: [instructorId], references: [id], onDelete: Restrict)
+
+  @@index([requestId, createdAt])
+  @@map("placement_reviews")
+}
+
+model PlacementLevelHistory {
+  id            Int               @id @default(autoincrement())
+  userId        Int               @map("user_id")
+  language      String            @default("english")
+  previousLevel String?           @map("previous_level")
+  newLevel      String            @map("new_level")
+  source        String
+  attemptId     Int?              @map("attempt_id")
+  requestId     Int?              @map("request_id")
+  changedById   Int?              @map("changed_by_id")
+  note          String?
+  createdAt     DateTime          @default(now()) @onCreate(now()) @map("created_at")
+
+  user          User              @relation("UserPlacementLevelHistory", fields: [userId], references: [id], onDelete: Restrict)
+  changedBy     User?             @relation("ChangedByPlacementLevelHistory", fields: [changedById], references: [id], onDelete: SetNull)
+  request       PlacementRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+
+  @@index([userId, language, createdAt], map: "plh_user_lang_created_idx")
+  @@map("placement_level_history")
 }
 
 model Book {

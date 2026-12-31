@@ -180,7 +180,7 @@ export class SongsService {
       }
     }
 
-    return this.prisma.orm.public.Song.where({ id }).update({
+    return this.prisma.orm.public.Song.where({ id }).updateFirst({
       ...(dto.title !== undefined ? { title: dto.title.trim() } : {}),
       ...(dto.slug !== undefined ? { slug: dto.slug } : {}),
       ...(dto.artist !== undefined ? { artist: dto.artist.trim() } : {}),
@@ -216,7 +216,7 @@ export class SongsService {
     if (!song) {
       throw new NotFoundException('Song not found');
     }
-    await this.prisma.orm.public.Song.where({ id }).delete();
+    await this.prisma.orm.public.Song.where({ id }).deleteFirst();
     return { deleted: true, id };
   }
 }

@@ -173,7 +173,7 @@ export class PodcastsService {
       }
     }
 
-    return this.prisma.orm.public.Podcast.where({ id }).update({
+    return this.prisma.orm.public.Podcast.where({ id }).updateFirst({
       ...(dto.title !== undefined ? { title: dto.title.trim() } : {}),
       ...(dto.slug !== undefined ? { slug: dto.slug } : {}),
       ...(dto.description !== undefined
@@ -210,7 +210,7 @@ export class PodcastsService {
       throw new NotFoundException('Podcast not found');
     }
 
-    await this.prisma.orm.public.Podcast.where({ id }).delete();
+    await this.prisma.orm.public.Podcast.where({ id }).deleteFirst();
     return { deleted: true, id };
   }
 }

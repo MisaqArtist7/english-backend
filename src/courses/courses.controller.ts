@@ -190,6 +190,20 @@ export class CoursesController {
     return this.coursesService.addLesson(id, user, dto);
   }
 
+  @Get('lessons/:lessonId/access')
+  @UseGuards(OptionalJwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary:
+      'Verify enrollment / preview permission and return authorized lesson media URLs',
+  })
+  getLessonMediaAccess(
+    @Param('lessonId', ParseIntPipe) lessonId: number,
+    @CurrentUser() user?: JwtPayload,
+  ) {
+    return this.coursesService.getLessonMediaAccess(lessonId, user);
+  }
+
   @Patch('lessons/:lessonId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('instructor', 'admin')

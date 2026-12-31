@@ -99,7 +99,7 @@ export class CommentsService {
       throw new NotFoundException('Comment not found');
     }
 
-    return this.prisma.orm.public.Comment.where({ id }).update({
+    return this.prisma.orm.public.Comment.where({ id }).updateFirst({
       isApproved: true,
     });
   }
@@ -110,7 +110,7 @@ export class CommentsService {
       throw new NotFoundException('Comment not found');
     }
 
-    await this.prisma.orm.public.Comment.where({ id }).delete();
+    await this.prisma.orm.public.Comment.where({ id }).deleteFirst();
     return { deleted: true, id };
   }
 }

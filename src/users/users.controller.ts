@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -20,6 +21,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
+import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
 import { UsersService } from './users.service.js';
 
 @ApiTags('Users (Admin)')
@@ -40,8 +42,17 @@ export class UsersController {
   @ApiOperation({ summary: 'List all users with their roles (Admin only)' })
   @ApiQuery({ name: 'search', required: false, type: String })
   @ApiQuery({ name: 'role', required: false, type: String })
-  findAll(@Query('search') search?: string, @Query('role') role?: string) {
-    return this.usersService.findAll(search, role);
+  @ApiQuery({ name: 'includeDeleted', required: false, type: Boolean })
+  findAll(
+    @Query('search') search?: string,
+    @Query('role') role?: string,
+    @Query('includeDeleted') includeDeleted?: string,
+  ) {
+    return this.usersService.findAll(
+      search,
+      role,
+      includeDeleted === 'true',
+    );
   }
 
   @Patch(':id/role')
@@ -52,5 +63,27 @@ export class UsersController {
     @CurrentUser() admin: JwtPayload,
   ) {
     return this.usersService.updateUserRole(id, dto, admin.sub);
+  }
+
+  @Patch(':id/status')
+  @ApiOperation({ summary: 'Ban or unban a user account (Admin only)' })
+  updateStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateUserStatusDto,
+    @CurrentUser() admin: JwtPayload,
+  ) {
+    return this.usersService.updateUserStatus(id, dto, admin.sub);
+  }
+
+  @Delete(':id')
+  @ApiOperation({
+    summary:
+      'Soft-delete a user account while preserving financial & educational history (Admin only)',
+  })
+  softDelete(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() admin: JwtPayload,
+  ) {
+    return this.usersService.softDeleteUser(id, admin.sub);
   }
 }

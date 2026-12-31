@@ -7,12 +7,16 @@ import {
 } from '@nestjs/common';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { SchedulingService } from '../scheduling/scheduling.service.js';
 import { CreateDiscussionDto } from './dto/create-discussion.dto.js';
 import { UpdateDiscussionDto } from './dto/update-discussion.dto.js';
 
 @Injectable()
 export class DiscussionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly schedulingService: SchedulingService,
+  ) {}
 
   private async ensureOwnerOrAdmin(discussionId: number, user: JwtPayload) {
     const discussion = await this.prisma.orm.public.FreeDiscussion.where({
@@ -152,6 +156,13 @@ export class DiscussionsService {
       });
     }
 
+    const endAt = new Date(startAt.getTime() + dto.durationMinutes * 60_000);
+    await this.schedulingService.assertNoInstructorConflict(
+      instructorProfile.id,
+      startAt,
+      endAt,
+    );
+
     return this.prisma.orm.public.FreeDiscussion.create({
       instructorId: instructorProfile.id,
       topic: dto.topic.trim(),
@@ -173,7 +184,7 @@ export class DiscussionsService {
   ) {
     await this.ensureOwnerOrAdmin(id, user);
 
-    return this.prisma.orm.public.FreeDiscussion.where({ id }).update({
+    return this.prisma.orm.public.FreeDiscussion.where({ id }).updateFirst({
       ...(dto.topic !== undefined ? { topic: dto.topic.trim() } : {}),
       ...(dto.questions !== undefined ? { questions: dto.questions } : {}),
       ...(dto.startAt !== undefined ? { startAt: new Date(dto.startAt) } : {}),
@@ -191,132 +202,159 @@ export class DiscussionsService {
   }
 
   async bookSession(discussionId: number, userId: number) {
-    const session = await this.prisma.orm.public.FreeDiscussion.where({
+    const sessionPreview = await this.prisma.orm.public.FreeDiscussion.where({
       id: discussionId,
-    })
-      .include('bookings', (b) => b.where({ status: 'reserved' }))
-      .first();
+    }).first();
 
-    if (!session) {
+    if (!sessionPreview) {
       throw new NotFoundException('Discussion session not found');
     }
 
-    if (session.status !== 'scheduled') {
-      throw new BadRequestException(
-        'This discussion session is no longer open for booking',
-      );
-    }
+    const sessionEnd = new Date(
+      sessionPreview.startAt.getTime() +
+        sessionPreview.durationMinutes * 60_000,
+    );
+    await this.schedulingService.assertNoStudentConflict(
+      userId,
+      sessionPreview.startAt,
+      sessionEnd,
+      { discussionId },
+    );
 
-    if (session.startAt.getTime() <= Date.now()) {
-      throw new BadRequestException('This discussion session has already started');
-    }
+    return this.prisma.client.transaction(async (tx) => {
+      const session = await tx.orm.public.FreeDiscussion.where({
+        id: discussionId,
+      })
+        .include('bookings', (b) => b.where({ status: 'reserved' }))
+        .first();
 
-    const existingBooking =
-      await this.prisma.orm.public.DiscussionBooking.where({
+      if (!session) {
+        throw new NotFoundException('Discussion session not found');
+      }
+
+      if (session.status !== 'scheduled') {
+        throw new BadRequestException(
+          'This discussion session is no longer open for booking',
+        );
+      }
+
+      if (session.startAt.getTime() <= Date.now()) {
+        throw new BadRequestException(
+          'This discussion session has already started',
+        );
+      }
+
+      const existingBooking = await tx.orm.public.DiscussionBooking.where({
         discussionId,
         userId,
       }).first();
 
-    if (existingBooking && existingBooking.status === 'reserved') {
-      throw new ConflictException(
-        'You have already reserved a seat in this discussion session',
-      );
-    }
+      if (existingBooking && existingBooking.status === 'reserved') {
+        throw new ConflictException(
+          'You have already reserved a seat in this discussion session',
+        );
+      }
 
-    if (session.bookings.length >= session.maxCapacity) {
-      throw new BadRequestException('This discussion session is full');
-    }
+      if (session.bookings.length >= session.maxCapacity) {
+        throw new BadRequestException('This discussion session is full');
+      }
 
-    const user = await this.prisma.orm.public.User.where({ id: userId }).first();
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
+      const user = await tx.orm.public.User.where({ id: userId }).first();
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
 
-    if (user.freeDiscussionCredits <= 0) {
-      throw new BadRequestException(
-        'You do not have enough free discussion credits',
-      );
-    }
+      if (user.freeDiscussionCredits <= 0) {
+        throw new BadRequestException(
+          'You do not have enough free discussion credits',
+        );
+      }
 
-    // Deduct 1 credit
-    const updatedUser = await this.prisma.orm.public.User.where({
-      id: userId,
-    }).update({
-      freeDiscussionCredits: user.freeDiscussionCredits - 1,
+      // Deduct 1 credit atomically inside transaction
+      const updatedUser = await tx.orm.public.User.where({
+        id: userId,
+      }).updateFirst({
+        freeDiscussionCredits: user.freeDiscussionCredits - 1,
+      });
+
+      const booking = existingBooking
+        ? await tx.orm.public.DiscussionBooking.where({
+            id: existingBooking.id,
+          }).updateFirst({
+            status: 'reserved',
+            accessType: 'free_credit',
+          })
+        : await tx.orm.public.DiscussionBooking.create({
+            discussionId,
+            userId,
+            accessType: 'free_credit',
+            status: 'reserved',
+          });
+
+      return {
+        booking,
+        meetingUrl: session.meetingUrl,
+        remainingCredits:
+          updatedUser?.freeDiscussionCredits ?? user.freeDiscussionCredits - 1,
+      };
     });
-
-    const booking = existingBooking
-      ? await this.prisma.orm.public.DiscussionBooking.where({
-          id: existingBooking.id,
-        }).update({
-          status: 'reserved',
-          accessType: 'free_credit',
-        })
-      : await this.prisma.orm.public.DiscussionBooking.create({
-          discussionId,
-          userId,
-          accessType: 'free_credit',
-          status: 'reserved',
-        });
-
-    return {
-      booking,
-      meetingUrl: session.meetingUrl,
-      remainingCredits:
-        updatedUser?.freeDiscussionCredits ?? user.freeDiscussionCredits - 1,
-    };
   }
 
   async cancelBooking(discussionId: number, userId: number) {
-    const booking = await this.prisma.orm.public.DiscussionBooking.where({
-      discussionId,
-      userId,
-    })
-      .include('discussion')
-      .first();
+    return this.prisma.client.transaction(async (tx) => {
+      const booking = await tx.orm.public.DiscussionBooking.where({
+        discussionId,
+        userId,
+      })
+        .include('discussion')
+        .first();
 
-    if (!booking || booking.status !== 'reserved') {
-      throw new NotFoundException('Active booking not found for this session');
-    }
-
-    if (
-      booking.discussion &&
-      booking.discussion.startAt.getTime() <= Date.now()
-    ) {
-      throw new BadRequestException(
-        'Cannot cancel a booking after the session has started',
-      );
-    }
-
-    await this.prisma.orm.public.DiscussionBooking.where({
-      id: booking.id,
-    }).update({
-      status: 'cancelled',
-    });
-
-    let refunded = false;
-    let remainingCredits: number | undefined;
-
-    if (booking.accessType === 'free_credit') {
-      const user = await this.prisma.orm.public.User.where({
-        id: userId,
-      }).first();
-      if (user) {
-        const updatedUser = await this.prisma.orm.public.User.where({
-          id: userId,
-        }).update({
-          freeDiscussionCredits: user.freeDiscussionCredits + 1,
-        });
-        refunded = true;
-        remainingCredits =
-          updatedUser?.freeDiscussionCredits ?? user.freeDiscussionCredits + 1;
+      if (!booking || booking.status !== 'reserved') {
+        throw new NotFoundException(
+          'Active booking not found for this session',
+        );
       }
-    }
 
-    return {
-      cancelled: true,
-      creditRefunded: refunded,
-      remainingCredits,
-    };
+      if (
+        booking.discussion &&
+        booking.discussion.startAt.getTime() <= Date.now()
+      ) {
+        throw new BadRequestException(
+          'Cannot cancel a booking after the session has started',
+        );
+      }
+
+      await tx.orm.public.DiscussionBooking.where({
+        id: booking.id,
+      }).updateFirst({
+        status: 'cancelled',
+      });
+
+      let refunded = false;
+      let remainingCredits: number | undefined;
+
+      if (booking.accessType === 'free_credit') {
+        const user = await tx.orm.public.User.where({
+          id: userId,
+        }).first();
+        if (user) {
+          const updatedUser = await tx.orm.public.User.where({
+            id: userId,
+          }).updateFirst({
+            freeDiscussionCredits: user.freeDiscussionCredits + 1,
+          });
+          refunded = true;
+          remainingCredits =
+            updatedUser?.freeDiscussionCredits ??
+            user.freeDiscussionCredits + 1;
+        }
+      }
+
+      return {
+        cancelled: true,
+        creditRefunded: refunded,
+        remainingCredits,
+      };
+    });
   }
 }

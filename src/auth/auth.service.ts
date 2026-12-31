@@ -5,42 +5,130 @@ import {
   HttpStatus,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { randomInt } from 'node:crypto';
+import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
+import { AuditService } from '../audit/audit.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RequestOtpDto } from './dto/request-otp.dto.js';
 import { VerifyOtpDto } from './dto/verify-otp.dto.js';
 import { JwtPayload } from './interfaces/jwt-payload.interface.js';
 import { SmsService } from './sms.service.js';
 
-const OTP_EXPIRY_MS = 2 * 60 * 1000; // 2 minutes
-const OTP_COOLDOWN_MS = 60 * 1000; // 60 seconds between requests
+export const OTP_EXPIRY_MS = 2 * 60 * 1000; // 2 minutes
+export const OTP_COOLDOWN_MS = 60 * 1000; // 60 seconds between requests
+export const OTP_MAX_ATTEMPTS = 5;
+export const OTP_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+export const OTP_MAX_REQUESTS_PER_WINDOW = 5;
+const OTP_CLEANUP_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 
 @Injectable()
-export class AuthService {
+export class AuthService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(AuthService.name);
+  private cleanupTimer: NodeJS.Timeout | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly smsService: SmsService,
+    private readonly auditService: AuditService,
   ) {}
 
+  onModuleInit(): void {
+    this.cleanupTimer = setInterval(() => {
+      void this.cleanupExpiredOtps();
+    }, OTP_CLEANUP_INTERVAL_MS);
+    this.cleanupTimer.unref();
+  }
+
+  onModuleDestroy(): void {
+    if (this.cleanupTimer) {
+      clearInterval(this.cleanupTimer);
+      this.cleanupTimer = null;
+    }
+  }
+
+  private getOtpHashSecret(): string {
+    return (
+      this.configService.get<string>('OTP_HASH_SECRET') ||
+      this.configService.getOrThrow<string>('JWT_SECRET')
+    );
+  }
+
+  hashOtpCode(phone: string, code: string): string {
+    return createHmac('sha256', this.getOtpHashSecret())
+      .update(`${phone}:${code}`)
+      .digest('hex');
+  }
+
+  verifyOtpHash(phone: string, code: string, storedHash: string): boolean {
+    const computed = this.hashOtpCode(phone, code);
+    const a = Buffer.from(computed, 'utf8');
+    const b = Buffer.from(storedHash, 'utf8');
+    if (a.length !== b.length) {
+      return false;
+    }
+    return timingSafeEqual(a, b);
+  }
+
+  async cleanupExpiredOtps(): Promise<number> {
+    try {
+      const cutoff = new Date(Date.now() - OTP_WINDOW_MS);
+      const expired = await this.prisma.orm.public.Otp.where((o) =>
+        o.expiresAt.lt(cutoff),
+      ).all();
+
+      let deletedCount = 0;
+      for (const row of expired) {
+        await this.prisma.orm.public.Otp.where({ id: row.id }).deleteFirst();
+        deletedCount++;
+      }
+      return deletedCount;
+    } catch (error) {
+      this.logger.warn(
+        `Expired OTP cleanup failed: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      return 0;
+    }
+  }
+
   async requestOtp(dto: RequestOtpDto) {
-    const latestOtp = await this.prisma.orm.public.Otp.where({
+    const now = Date.now();
+    const windowStart = new Date(now - OTP_WINDOW_MS);
+
+    const recentOtps = await this.prisma.orm.public.Otp.where({
       phone: dto.phone,
-      isUsed: false,
     })
       .orderBy((o) => o.createdAt.desc())
-      .first();
+      .all();
 
-    if (latestOtp) {
-      const elapsedMs = Date.now() - latestOtp.createdAt.getTime();
+    const otpsInWindow = recentOtps.filter(
+      (o) => o.createdAt.getTime() >= windowStart.getTime(),
+    );
+
+    if (otpsInWindow.length >= OTP_MAX_REQUESTS_PER_WINDOW) {
+      throw new HttpException(
+        'Too many OTP requests. Please try again in 15 minutes.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    const latestUnused = recentOtps.find((o) => !o.isUsed);
+    if (latestUnused) {
+      const elapsedMs = now - latestUnused.createdAt.getTime();
       if (elapsedMs < OTP_COOLDOWN_MS) {
-        const retryAfterSeconds = Math.ceil((OTP_COOLDOWN_MS - elapsedMs) / 1000);
+        const retryAfterSeconds = Math.ceil(
+          (OTP_COOLDOWN_MS - elapsedMs) / 1000,
+        );
         throw new HttpException(
           `Please wait ${retryAfterSeconds} seconds before requesting a new OTP`,
           HttpStatus.TOO_MANY_REQUESTS,
@@ -55,19 +143,25 @@ export class AuthService {
     }
 
     const code = randomInt(100000, 1000000).toString();
-    const expiresAt = new Date(Date.now() + OTP_EXPIRY_MS);
+    const codeHash = this.hashOtpCode(dto.phone, code);
+    const expiresAt = new Date(now + OTP_EXPIRY_MS);
 
     await this.prisma.orm.public.Otp.create({
       phone: dto.phone,
-      otpCode: code,
+      otpCode: codeHash,
+      attempts: 0,
+      maxAttempts: OTP_MAX_ATTEMPTS,
       expiresAt,
     });
 
     await this.smsService.sendOtp(dto.phone, code);
 
+    const nodeEnv = this.configService.get<string>('NODE_ENV');
+    const isProduction = nodeEnv === 'production';
     const exposeDevCode =
-      this.configService.get<string>('NODE_ENV') === 'development' ||
-      this.configService.get<string>('OTP_EXPOSE_DEV_CODE') === 'true';
+      !isProduction &&
+      (nodeEnv === 'development' ||
+        this.configService.get<string>('OTP_EXPOSE_DEV_CODE') === 'true');
 
     return {
       message: 'OTP sent successfully',
@@ -84,11 +178,44 @@ export class AuthService {
       .orderBy((o) => o.createdAt.desc())
       .first();
 
-    if (
-      !otpRecord ||
-      otpRecord.otpCode !== dto.code ||
-      otpRecord.expiresAt.getTime() < Date.now()
-    ) {
+    if (!otpRecord) {
+      throw new UnauthorizedException('Invalid or expired OTP code');
+    }
+
+    if (otpRecord.expiresAt.getTime() < Date.now()) {
+      await this.prisma.orm.public.Otp.where({ id: otpRecord.id }).updateFirst({
+        isUsed: true,
+      });
+      throw new UnauthorizedException('Invalid or expired OTP code');
+    }
+
+    if (otpRecord.attempts >= otpRecord.maxAttempts) {
+      await this.prisma.orm.public.Otp.where({ id: otpRecord.id }).updateFirst({
+        isUsed: true,
+      });
+      throw new HttpException(
+        'Too many failed verification attempts. Please request a new OTP.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    const isMatch = this.verifyOtpHash(dto.phone, dto.code, otpRecord.otpCode);
+    if (!isMatch) {
+      const nextAttempts = otpRecord.attempts + 1;
+      const exhausted = nextAttempts >= otpRecord.maxAttempts;
+
+      await this.prisma.orm.public.Otp.where({ id: otpRecord.id }).updateFirst({
+        attempts: nextAttempts,
+        ...(exhausted ? { isUsed: true } : {}),
+      });
+
+      if (exhausted) {
+        throw new HttpException(
+          'Too many failed verification attempts. Please request a new OTP.',
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+
       throw new UnauthorizedException('Invalid or expired OTP code');
     }
 
@@ -97,6 +224,10 @@ export class AuthService {
     })
       .include('userRoles', (ur) => ur.include('role'))
       .first();
+
+    if (existingUser && existingUser.deletedAt !== null) {
+      throw new ForbiddenException('This account has been deactivated');
+    }
 
     if (existingUser && existingUser.isBanned) {
       throw new ForbiddenException('Your account has been suspended');
@@ -112,7 +243,7 @@ export class AuthService {
     }
 
     // Consume OTP only after all pre-checks succeed
-    await this.prisma.orm.public.Otp.where({ id: otpRecord.id }).update({
+    await this.prisma.orm.public.Otp.where({ id: otpRecord.id }).updateFirst({
       isUsed: true,
     });
 
@@ -153,6 +284,16 @@ export class AuthService {
       user = createdUser;
       roles = [studentRole.name];
       isNewUser = true;
+
+      await this.auditService.log({
+        actorId: createdUser.id,
+        action: 'user.registered',
+        targetEntity: 'User',
+        targetId: createdUser.id,
+        metadata: {
+          roles,
+        },
+      });
     }
 
     const payload: JwtPayload = {
@@ -182,7 +323,7 @@ export class AuthService {
       .include('userRoles', (ur) => ur.include('role'))
       .first();
 
-    if (!user) {
+    if (!user || user.deletedAt !== null) {
       throw new NotFoundException('User not found');
     }
 
